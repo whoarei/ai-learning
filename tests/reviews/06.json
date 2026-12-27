@@ -1,0 +1,20 @@
+{
+  "score": 100,
+  "passed": 6,
+  "verdict": "pass",
+  "evidence": [
+    {
+      "criterion": "R1",
+      "observation": "正确优先报告连接失败和 HTTP 状态。对 299、300、空正文、null 和字符串读数的结果均符合预期。"
+    },
+    {
+      "criterion": "R2",
+      "observation": "说明中给出两种 HTTP 成功却不可用的情况。null 缺少字段，空正文存在 JSON 语法问题。"
+    },
+    {
+      "criterion": "R3",
+      "observation": "请求和解析各自使用小范围 try/catch，字段检查使用可选链和 Number.isFinite。未读取网络，也没有依赖固定设备名。"
+    }
+  ],
+  "suggestion": "通过。下一步可让 inspect 返回结构化状态和数值，入口最后再拼接字符串，避免后续统计依赖 startsWith。真实读取响应体失败也应独立处理。"
+}

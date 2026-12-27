@@ -1,0 +1,7 @@
+{
+  "answers": "BADCBDACBD",
+  "note": "ES 模块导出具名函数，数字转换得在类型和空白检查后进行。",
+  "module": "export function normalize(raw) {\n  if (typeof raw === \"string\") {\n    const s = raw.trim();\n    if (!s) return null;\n    const num = Number(s);\n    return Number.isFinite(num) ? num : null;\n  }\n  return Number.isFinite(raw) ? raw : null;\n}\n\nexport function classify(value, limit) {\n  if (value === null) return \"INVALID\";\n  return value >= limit ? \"HOT\" : \"OK\";\n}",
+  "code": "import { normalize, classify } from \"./tools.js\";\n\nif (input.readings.length === 0) console.log(\"EMPTY\");\nfor (const raw of input.readings) {\n  const n = normalize(raw);\n  console.log(classify(n, input.limit), n ?? \"-\");\n}",
+  "explanation": "工具模块只做转换和判定，入口文件迭代并负责显示。Number('  ') 和 Number(false) 都会得到 0，因此先检查输入和 trim 后的长度。比如阈值为 0，' 0 ' 应为 HOT 0，false 与制表符都应为 INVALID -。转换后的 0 必须用 ?? 保留。"
+}

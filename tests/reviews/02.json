@@ -1,0 +1,20 @@
+{
+  "score": 100,
+  "passed": 6,
+  "verdict": "pass",
+  "evidence": [
+    {
+      "criterion": "R1",
+      "observation": "online === true 配合 Number.isFinite 排除了 1、字符串和缺失值，保留零度。没有排序输入，边界用例的 Z、F、A 顺序正确。"
+    },
+    {
+      "criterion": "R2",
+      "observation": "说明用 [0, -2, 5] 举例，三项平均 1.0，删掉零会算成 1.5。对 filter、map、reduce 和空数组的解释都符合实现。"
+    },
+    {
+      "criterion": "R3",
+      "observation": "isValid 单独负责判定。先求总和再调用 toFixed，避免拼接字符串。空集合分支没有除零。"
+    }
+  ],
+  "suggestion": "通过。若读数来自持续数据流，可再试一次只累计总和和数量的单遍实现，比较两者的中间数组。"
+}

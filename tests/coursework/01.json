@@ -1,0 +1,6 @@
+{
+  "answers": "BBCBCAABDC",
+  "code": "const delay = device.delay ?? 500;\nconsole.log(\"Device:\", device.name);\nconsole.log(\"CPU:\", device.cpu + \"%\");\nconsole.log(\"Memory:\", device.memory + \"%\");\nconsole.log(\"Temperature:\", device.temperature + \"°C\");\nconsole.log(\"Delay:\", delay + \"ms\");\nlet n = 0;\nif (device.cpu >= 80) { console.log(\"Warning: CPU usage too high\"); n++; }\nif (device.memory >= 80) { console.log(\"Warning: Memory usage too high\"); n++; }\nif (device.temperature >= 70) { console.log(\"Warning: Temperature too high\"); n++; }\nif (!device.online) { console.log(\"Warning: Device offline\"); n++; }\nconsole.log(\"Total warnings:\", n);\nconsole.log(\"Device status:\", n ? \"WARNING\" : \"NORMAL\");",
+  "note": "false 字符串有内容，Boolean 会得到 true。合法的零延时只用空值合并处理。",
+  "explanation": "|| 判断左边转换为布尔值的结果，0 是假值，会被替换。?? 仅替换 null 和 undefined。实验中输入 0、null、undefined、30 时，|| 的结果依次为 500、500、500、30，?? 依次得到 0、500、500、30。非空字符串 \"false\" 转布尔值仍为真。四个告警可同时出现，应使用独立的 if，不能用互斥的 else if。"
+}

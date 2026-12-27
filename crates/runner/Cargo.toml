@@ -1,0 +1,13 @@
+[package]
+name = "learning-runner"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+getrandom = "0.4"
+studio-protocol.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wasmi = {version = "2.0.6", default-features = false, features = ["stable", "std", "validate", "auto-dispatch"]}

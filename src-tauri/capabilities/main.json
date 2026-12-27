@@ -1,0 +1,13 @@
+{
+  "identifier": "main",
+  "description": "Only the local learning window may invoke the studio and save approved exports.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-destroy",
+    "allow-workspace"
+  ]
+}

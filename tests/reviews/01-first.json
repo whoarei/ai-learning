@@ -1,0 +1,25 @@
+{
+  "score": 90,
+  "passed": 4,
+  "verdict": "revise",
+  "evidence": [
+    {
+      "criterion": "R1",
+      "observation": "六组输入的告警名称、顺序和总数均正确，达到 80% 或 70°C 的临界值也没有漏报。"
+    },
+    {
+      "criterion": "R2",
+      "observation": "未达标。两组输入的 delay 都是 0，却打印了 500ms。第 6 题把非空字符串 \"false\" 当成布尔值 false，说明把假值和空值混在了一起。"
+    },
+    {
+      "criterion": "R3",
+      "observation": "四个独立的 if 正确累加了并发告警，最后根据 n 判断状态，代码没有依赖特定设备名。"
+    }
+  ],
+  "suggestion": "请先单独打印 Boolean(0)、Boolean(\"false\")、Boolean(undefined)，然后选择只在 null 和 undefined 时使用 500 的写法，重测这两组。",
+  "practice": {
+    "title": "关闭延时和未设置延时",
+    "prompt": "配置 delay 分别是 0、null、undefined 和 30。预测 || 500 与 ?? 500 的八个结果，再说明如果把开关文本 \"false\" 传给 Boolean 会发生什么。修改后在解题说明里写出差别。",
+    "hint": "先在教材第 4 节试验区验证，再回作业修改。明确哪些值真的表示缺失。"
+  }
+}

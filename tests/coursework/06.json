@@ -1,0 +1,6 @@
+{
+  "answers": "DBCAACBDBC",
+  "note": "网络结果和正文是两件事，503 的网关页面不需要尝试解析。",
+  "code": "async function request(row) {\n  if (row.fail) throw new Error(\"connection\");\n  return {\n    status: row.status,\n    ok: row.status >= 200 && row.status < 300,\n    text: async () => row.body\n  };\n}\n\nasync function inspect(row) {\n  let response;\n  try { response = await request(row); }\n  catch { return \"NETWORK\"; }\n  if (!response.ok) return \"HTTP_\" + response.status;\n\n  const body = await response.text();\n  let record;\n  try { record = JSON.parse(body); }\n  catch { return \"JSON\"; }\n  if (!Number.isFinite(record?.temp)) return \"DATA\";\n  return \"OK \" + record.temp;\n}\n\nlet failed = 0;\nfor (const row of input) {\n  const result = await inspect(row);\n  console.log(row.id, result);\n  if (!result.startsWith(\"OK \")) failed++;\n}\nconsole.log(\"Failed:\", failed);",
+  "explanation": "连接拒绝时没有可用 HTTP 响应，所以先记 NETWORK。若响应为 503，即使正文是非法 JSON 也应返回 HTTP_503，不读取正文。HTTP 200 与正文 'null' 的组合能解析，却没有有效的 temp，属于 DATA。空的 204 正文则在 JSON.parse 时失败。"
+}

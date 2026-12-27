@@ -1,0 +1,6 @@
+{
+  "answers": "CADBCADBCA",
+  "note": "async 提供异步结果。并发来自先构造全部请求，等待时选用 allSettled 保留拒绝。",
+  "code": "async function poll(d) {\n  for (let i = 0; i < d.wait; i++) await Promise.resolve();\n  if (!d.online) throw new Error(\"OFFLINE\");\n  return d.value;\n}\n\nconst jobs = input.map(poll);\nconst settled = await Promise.allSettled(jobs);\nlet ok = 0;\nfor (const [i, result] of settled.entries()) {\n  const id = input[i].id;\n  if (result.status === \"fulfilled\") {\n    console.log(id, result.value);\n    ok++;\n  } else {\n    console.log(id, result.reason.message);\n  }\n}\nconsole.log(\"OK:\", ok + \"/\" + input.length);",
+  "explanation": "input.map(poll) 在遇到汇总的 await 之前就启动所有请求。慢 A 等待微任务期间，快 B 可以先返回。如果在设备完成时直接打印，B 会排到 A 前面。Promise.allSettled 等待每个结果，按输入序号提供状态和 value 或 reason，失败不会让其他设备的结果丢失。"
+}

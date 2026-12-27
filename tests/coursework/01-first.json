@@ -1,0 +1,6 @@
+{
+  "answers": "BBCBCBABDC",
+  "note": "延时 0 算不算配置缺失？我需要核对这个条件。",
+  "code": "const delay = device.delay || 500;\nconsole.log(\"Device:\", device.name);\nconsole.log(\"CPU:\", device.cpu + \"%\");\nconsole.log(\"Memory:\", device.memory + \"%\");\nconsole.log(\"Temperature:\", device.temperature + \"°C\");\nconsole.log(\"Delay:\", delay + \"ms\");\nlet n = 0;\nif (device.cpu >= 80) { console.log(\"Warning: CPU usage too high\"); n++; }\nif (device.memory >= 80) { console.log(\"Warning: Memory usage too high\"); n++; }\nif (device.temperature >= 70) { console.log(\"Warning: Temperature too high\"); n++; }\nif (!device.online) { console.log(\"Warning: Device offline\"); n++; }\nconsole.log(\"Total warnings:\", n);\nconsole.log(\"Device status:\", n ? \"WARNING\" : \"NORMAL\");",
+  "explanation": "每项单独检查便于同时计数。我认为 0 和未配置都会让 || 取默认值，所以直接使用了 || 500。字符串 false 应该也会转换成假。"
+}

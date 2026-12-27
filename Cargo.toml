@@ -1,0 +1,31 @@
+[workspace]
+members = ["crates/core", "crates/mcp", "crates/runner", "crates/protocol", "src-tauri"]
+resolver = "2"
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+rust-version = "1.89"
+publish = false
+
+[workspace.dependencies]
+serde = {version="1", features=["derive"]}
+serde_json = "1"
+anyhow = "1"
+schemars = "1.2"
+studio-core = {path="crates/core"}
+studio-protocol = {path="crates/protocol"}
+tempfile = "3"
+
+[profile.dev]
+debug = 0
+
+[profile.dev.package.wasmi]
+opt-level = 2
+[profile.dev.package.wasmi_core]
+opt-level = 2
+[profile.dev.package.wasmparser]
+opt-level = 2
+
+[profile.release]
+strip = true

@@ -1,0 +1,2893 @@
+{
+  "scope": "专用模拟学员。首次试学后按提交源码与解释逐项批改，解压版使用同一批作答和评语回归。",
+  "release": {
+    "name": "LearningStudio-0.1.0-windows-x64.zip",
+    "sha256": "f44d97e10826bc2942fe5452081622c81c9e31e8327802a3a7c39d54ae1141b9",
+    "course_sha256": "3a74a2296495949f18ad4cfa2e7f3ecfaa1199b66df596733a47dc20d92bcd2b"
+  },
+  "stats": {
+    "chapters": 7,
+    "examples": 36,
+    "questions": 70,
+    "localChecks": 44,
+    "submissions": 9,
+    "assessments": 9,
+    "practice": 2
+  },
+  "examples": [
+    {
+      "day": 1,
+      "steps": [
+        {
+          "title": "从一条设备记录开始",
+          "result": "72 number\n72 string\n{\"temperature\":72}"
+        },
+        {
+          "title": "检查输入类型",
+          "result": "undefined object\ntrue\ntrue\nfalse\n9007199254740994"
+        },
+        {
+          "title": "看清转换发生在哪里",
+          "result": "721 73\ntrue false\ntrue NaN\n温度为 72 °C"
+        },
+        {
+          "title": "保留合法的零值",
+          "result": "500\n0\n-1"
+        },
+        {
+          "title": "独立检查每一项",
+          "result": "HOT 70\nHOT 72\nWARNING"
+        },
+        {
+          "title": "读懂设备寄存器",
+          "result": "5 true\n-2147483648 1\n4294967296"
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "steps": [
+        {
+          "title": "让函数描述判断",
+          "result": "OK HOT\nfalse true"
+        },
+        {
+          "title": "对象和数组的解构",
+          "result": "A north 69 71\ntrue"
+        },
+        {
+          "title": "筛选和转换",
+          "result": "[0,25,70]\n[32,77,158]\n6"
+        },
+        {
+          "title": "查找和短路",
+          "result": "B\ntrue\ntrue"
+        },
+        {
+          "title": "统计时先处理空集合",
+          "result": "avg 72.0 string\n72,76"
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "steps": [
+        {
+          "title": "函数能记住哪些变量",
+          "result": "2 4 2 6"
+        },
+        {
+          "title": "循环中的绑定",
+          "result": "[0,1,2]"
+        },
+        {
+          "title": "方法调用里的 this",
+          "result": "13 [3,4]"
+        },
+        {
+          "title": "类方法和原型",
+          "result": "[70] [] true\nfalse"
+        },
+        {
+          "title": "只在状态变化时发消息",
+          "result": "A change 2\nB change 2\nA change 1"
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "steps": [
+        {
+          "title": "谁先打印",
+          "result": "A\nC\nB"
+        },
+        {
+          "title": "一条 Promise 链传递什么",
+          "result": "send\nqueued\nresult 43"
+        },
+        {
+          "title": "把 await 看作一次让出",
+          "result": "request\nbusy\ntemperature 72"
+        },
+        {
+          "title": "把失败变成可理解的结果",
+          "result": "A OK\nB OFFLINE"
+        },
+        {
+          "title": "同时启动，按顺序汇总",
+          "result": "finish C\nfinish A\n[\"A\",\"OFFLINE\",\"C\"]"
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "steps": [
+        {
+          "title": "拆开入口和规则",
+          "result": "0\n30"
+        },
+        {
+          "title": "具名导出、别名和默认值",
+          "result": "42°C °C\ntrue"
+        },
+        {
+          "title": "导入的是活动绑定",
+          "result": "0\n2"
+        },
+        {
+          "title": "包清单和锁文件",
+          "result": "module\nnode --test\n[\"example\"]"
+        },
+        {
+          "title": "让模块承担可测试的责任",
+          "result": "-1 0 PASS\n0 0 PASS\n42 42 PASS\n101 100 PASS"
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "steps": [
+        {
+          "title": "把环境和业务逻辑分开",
+          "result": "{\"host\":\"board-A\",\"limit\":0}\nundefined undefined"
+        },
+        {
+          "title": "解析与序列化",
+          "result": "string 0\n{\"up\":false}\n[null,0]"
+        },
+        {
+          "title": "先识别响应状态",
+          "result": "HTTP 503"
+        },
+        {
+          "title": "解析之后还有校验",
+          "result": "OK 0\nDATA\nJSON"
+        },
+        {
+          "title": "让失败也有结构",
+          "result": "A 0\nB DATA\nfailed 1"
+        }
+      ]
+    },
+    {
+      "day": 7,
+      "steps": [
+        {
+          "title": "先手算一份验收样本",
+          "result": "{\"OK\":1,\"WARN\":1,\"OFFLINE\":1,\"INVALID\":1} true"
+        },
+        {
+          "title": "把配置边界放进测试",
+          "result": "70 [false,true,true]\n0 [false,true,true]\n70 [false,true,true]"
+        },
+        {
+          "title": "划出能够独立测试的模块",
+          "result": "true\nfalse\nfalse"
+        },
+        {
+          "title": "固定输入顺序和错误归属",
+          "result": "finish A\nfinish B\nreport B,A"
+        },
+        {
+          "title": "给自己的实现做一次审查",
+          "result": "checked 2"
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "key": "01-first",
+      "attempt": {
+        "assessed_at": 1798360312,
+        "assessment": {
+          "evidence": [
+            {
+              "criterion": "R1",
+              "observation": "六组输入的告警名称、顺序和总数均正确，达到 80% 或 70°C 的临界值也没有漏报。"
+            },
+            {
+              "criterion": "R2",
+              "observation": "未达标。两组输入的 delay 都是 0，却打印了 500ms。第 6 题把非空字符串 \"false\" 当成布尔值 false，说明把假值和空值混在了一起。"
+            },
+            {
+              "criterion": "R3",
+              "observation": "四个独立的 if 正确累加了并发告警，最后根据 n 判断状态，代码没有依赖特定设备名。"
+            }
+          ],
+          "request_id": "course-review-01-first",
+          "submission_id": "s_e9331363d8a3496b9ecad92d135d079b",
+          "suggestion": "请先单独打印 Boolean(0)、Boolean(\"false\")、Boolean(undefined)，然后选择只在 null 和 undefined 时使用 500 的写法，重测这两组。",
+          "verdict": "revise"
+        },
+        "assessment_id": "a_6eb16717f9fe496cbdd2b6d632a56acb",
+        "assignment": {
+          "brief": "运行环境已经提供 `device` 对象。先打印设备名、CPU、内存、温度和延时。延时未设置时为 500 ms，允许 0 ms。\n\n按下面的顺序进行四次独立检查，每次满足条件就输出一行并累加告警数。\n\n- CPU 达到 80% 时输出 `Warning: CPU usage too high`\n- 内存达到 80% 时输出 `Warning: Memory usage too high`\n- 温度达到 70°C 时输出 `Warning: Temperature too high`\n- 不在线时输出 `Warning: Device offline`\n\n最后输出 `Total warnings: 数量` 和 `Device status: WARNING` 或 `Device status: NORMAL`。对照样例的大小写和空格，空行不影响判定。只需变量、运算符和条件语句。",
+          "explain": "为什么 delay 为 0 时应该保留？比较 ?? 和 || 的转换行为，再说明为什么用了独立的 if。",
+          "filename": "device.js",
+          "rubric": [
+            {
+              "criterion": "R1",
+              "standard": "四种告警的阈值、顺序、计数和最终状态正确"
+            },
+            {
+              "criterion": "R2",
+              "standard": "能解释类型转换、短路、空值和合法的 0"
+            },
+            {
+              "criterion": "R3",
+              "standard": "逻辑能同时处理多项告警，未硬编码样例输出"
+            }
+          ]
+        },
+        "attempt_no": 1,
+        "course_id": "c_ddd85082829f47e48d7dc2bd2255d21d",
+        "eligible": false,
+        "is_current": true,
+        "lesson": "基础语法与设备告警",
+        "lesson_id": "l_12ca4b263e914f3483f29a3ea23054bc",
+        "pass_score": 80,
+        "quiz": [
+          {
+            "correct": "string",
+            "ok": true,
+            "prompt": "let a = 10; a = \"20\"; console.log(typeof a);",
+            "selected": "string",
+            "why": "a 当前绑定的值是字符串，typeof 读取当前值的类型。"
+          },
+          {
+            "correct": "2",
+            "ok": true,
+            "prompt": "const obj = { x: 1 }; obj.x = 2; console.log(obj.x);",
+            "selected": "2",
+            "why": "const 限制重新赋值，现有对象的可写属性仍可改变。"
+          },
+          {
+            "correct": "\"1020\"（字符串）",
+            "ok": true,
+            "prompt": "console.log(10 + \"20\");",
+            "selected": "\"1020\"（字符串）",
+            "why": "其中一个操作数是字符串，+ 会拼接文本。"
+          },
+          {
+            "correct": "false",
+            "ok": true,
+            "prompt": "console.log(0 === false);",
+            "selected": "false",
+            "why": "严格比较中 number 和 boolean 的类型不同。"
+          },
+          {
+            "correct": "object",
+            "ok": true,
+            "prompt": "console.log(typeof null);",
+            "selected": "object",
+            "why": "typeof null 返回 \"object\"。检查 null 时请直接使用 === null。"
+          },
+          {
+            "correct": "true",
+            "ok": false,
+            "prompt": "console.log(Boolean(\"false\"));",
+            "selected": "false",
+            "why": "非空字符串会转成 true，与它的文字含义无关。"
+          },
+          {
+            "correct": "0",
+            "ok": true,
+            "prompt": "const delay = 0; console.log(delay ?? 500);",
+            "selected": "0",
+            "why": "?? 只在 null 和 undefined 时采用右侧默认值。"
+          },
+          {
+            "correct": "undefined",
+            "ok": true,
+            "prompt": "const device = {}; console.log(device.info?.version);",
+            "selected": "undefined",
+            "why": "info 缺失时可选链直接得到 undefined。"
+          },
+          {
+            "correct": "ReferenceError",
+            "ok": true,
+            "prompt": "if (true) { let x = 10; } console.log(x);",
+            "selected": "ReferenceError",
+            "why": "x 是块内绑定。出了块就无法访问它。"
+          },
+          {
+            "correct": "1",
+            "ok": true,
+            "prompt": "console.log(1 << 32);",
+            "selected": "1",
+            "why": "普通数字按 32 位移位，32 的低 5 位是 0。"
+          }
+        ],
+        "revision_id": "r_6065eca561964520a10dc99e922e7531",
+        "score": 90,
+        "solution": {
+          "answers": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            1,
+            0,
+            1,
+            3,
+            2
+          ],
+          "code": "const delay = device.delay || 500;\nconsole.log(\"Device:\", device.name);\nconsole.log(\"CPU:\", device.cpu + \"%\");\nconsole.log(\"Memory:\", device.memory + \"%\");\nconsole.log(\"Temperature:\", device.temperature + \"°C\");\nconsole.log(\"Delay:\", delay + \"ms\");\nlet n = 0;\nif (device.cpu >= 80) { console.log(\"Warning: CPU usage too high\"); n++; }\nif (device.memory >= 80) { console.log(\"Warning: Memory usage too high\"); n++; }\nif (device.temperature >= 70) { console.log(\"Warning: Temperature too high\"); n++; }\nif (!device.online) { console.log(\"Warning: Device offline\"); n++; }\nconsole.log(\"Total warnings:\", n);\nconsole.log(\"Device status:\", n ? \"WARNING\" : \"NORMAL\");",
+          "explanation": "每项单独检查便于同时计数。我认为 0 和未配置都会让 || 取默认值，所以直接使用了 || 500。字符串 false 应该也会转换成假。",
+          "module": ""
+        },
+        "submission_id": "s_e9331363d8a3496b9ecad92d135d079b",
+        "submitted_at": 1798360290,
+        "tests": {
+          "items": [
+            {
+              "actual": "Device: RK3588\nCPU: 85%\nMemory: 65%\nTemperature: 72°C\nDelay: 500ms\nWarning: CPU usage too high\nWarning: Temperature too high\nTotal warnings: 2\nDevice status: WARNING",
+              "elapsed_ms": 5,
+              "error": null,
+              "expected": "Device: RK3588\nCPU: 85%\nMemory: 65%\nTemperature: 72°C\nDelay: 0ms\nWarning: CPU usage too high\nWarning: Temperature too high\nTotal warnings: 2\nDevice status: WARNING",
+              "input": {
+                "cpu": 85,
+                "delay": 0,
+                "memory": 65,
+                "name": "RK3588",
+                "online": true,
+                "temperature": 72
+              },
+              "name": "RK3588 双告警",
+              "ok": false
+            },
+            {
+              "actual": "Device: Edge-2\nCPU: 80%\nMemory: 80%\nTemperature: 70°C\nDelay: 500ms\nWarning: CPU usage too high\nWarning: Memory usage too high\nWarning: Temperature too high\nTotal warnings: 3\nDevice status: WARNING",
+              "elapsed_ms": 3,
+              "error": null,
+              "expected": "Device: Edge-2\nCPU: 80%\nMemory: 80%\nTemperature: 70°C\nDelay: 500ms\nWarning: CPU usage too high\nWarning: Memory usage too high\nWarning: Temperature too high\nTotal warnings: 3\nDevice status: WARNING",
+              "input": {
+                "cpu": 80,
+                "memory": 80,
+                "name": "Edge-2",
+                "online": true,
+                "temperature": 70
+              },
+              "name": "恰好达到三个阈值",
+              "ok": true
+            },
+            {
+              "actual": "Device: Lab\nCPU: 79%\nMemory: 79%\nTemperature: 69°C\nDelay: 25ms\nTotal warnings: 0\nDevice status: NORMAL",
+              "elapsed_ms": 3,
+              "error": null,
+              "expected": "Device: Lab\nCPU: 79%\nMemory: 79%\nTemperature: 69°C\nDelay: 25ms\nTotal warnings: 0\nDevice status: NORMAL",
+              "input": {
+                "cpu": 79,
+                "delay": 25,
+                "memory": 79,
+                "name": "Lab",
+                "online": true,
+                "temperature": 69
+              },
+              "name": "全部正常",
+              "ok": true
+            },
+            {
+              "actual": "Device: Sensor\nCPU: 35%\nMemory: 65%\nTemperature: 41°C\nDelay: 500ms\nWarning: Device offline\nTotal warnings: 1\nDevice status: WARNING",
+              "elapsed_ms": 3,
+              "error": null,
+              "expected": "Device: Sensor\nCPU: 35%\nMemory: 65%\nTemperature: 41°C\nDelay: 500ms\nWarning: Device offline\nTotal warnings: 1\nDevice status: WARNING",
+              "input": {
+                "cpu": 35,
+                "delay": null,
+                "memory": 65,
+                "name": "Sensor",
+                "online": false,
+                "temperature": 41
+              },
+              "name": "只有离线",
+              "ok": true
+            },
+            {
+              "actual": "Device: RK3588\nCPU: 85%\nMemory: 90%\nTemperature: 72°C\nDelay: 10ms\nWarning: CPU usage too high\nWarning: Memory usage too high\nWarning: Temperature too high\nWarning: Device offline\nTotal warnings: 4\nDevice status: WARNING",
+              "elapsed_ms": 3,
+              "error": null,
+              "expected": "Device: RK3588\nCPU: 85%\nMemory: 90%\nTemperature: 72°C\nDelay: 10ms\nWarning: CPU usage too high\nWarning: Memory usage too high\nWarning: Temperature too high\nWarning: Device offline\nTotal warnings: 4\nDevice status: WARNING",
+              "input": {
+                "cpu": 85,
+                "delay": 10,
+                "memory": 90,
+                "name": "RK3588",
+                "online": false,
+                "temperature": 72
+              },
+              "name": "负载过高且离线",
+              "ok": true
+            },
+            {
+              "actual": "Device: RK3588\nCPU: 15%\nMemory: 98%\nTemperature: 25°C\nDelay: 500ms\nWarning: Memory usage too high\nTotal warnings: 1\nDevice status: WARNING",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "Device: RK3588\nCPU: 15%\nMemory: 98%\nTemperature: 25°C\nDelay: 0ms\nWarning: Memory usage too high\nTotal warnings: 1\nDevice status: WARNING",
+              "input": {
+                "cpu": 15,
+                "delay": 0,
+                "memory": 98,
+                "name": "RK3588",
+                "online": true,
+                "temperature": 25
+              },
+              "name": "只触发内存告警",
+              "ok": false
+            }
+          ],
+          "passed": 4,
+          "total": 6
+        },
+        "version": 1
+      },
+      "practice": {
+        "title": "关闭延时和未设置延时",
+        "prompt": "配置 delay 分别是 0、null、undefined 和 30。预测 || 500 与 ?? 500 的八个结果，再说明如果把开关文本 \"false\" 传给 Boolean 会发生什么。修改后在解题说明里写出差别。",
+        "hint": "先在教材第 4 节试验区验证，再回作业修改。明确哪些值真的表示缺失。"
+      },
+      "replay": {
+        "id": "s_6925355c21bc4b889dd742bff5ecdaeb",
+        "assessment": "a_bf6d1f89f4a344a48381401f16b9cae6",
+        "verdict": "revise"
+      }
+    },
+    {
+      "key": "01",
+      "attempt": {
+        "assessed_at": 1798360359,
+        "assessment": {
+          "evidence": [
+            {
+              "criterion": "R1",
+              "observation": "复测 6/6。零延时、三个阈值相等、离线与全部正常四类边界都有正确结果。"
+            },
+            {
+              "criterion": "R2",
+              "observation": "已修复。解题说明准确列出了四个输入的两组默认值，并纠正了字符串 \"false\" 的误判。自测从 90 提升至 100。"
+            },
+            {
+              "criterion": "R3",
+              "observation": "四个独立的 if 能累加多项告警。最后从计数推导状态，避免了单独维护布尔值造成的不一致。"
+            }
+          ],
+          "request_id": "course-review-01",
+          "submission_id": "s_d4f2011b77ca4b1ba3266ab1aaec7377",
+          "suggestion": "可以进入设备列表练习。下一步把单设备判断封装为函数，试着保持文件中只有一处负责输出。",
+          "verdict": "pass"
+        },
+        "assessment_id": "a_7f0596bc0b384ca69fd5a22ffa160cf0",
+        "assignment": {
+          "brief": "运行环境已经提供 `device` 对象。先打印设备名、CPU、内存、温度和延时。延时未设置时为 500 ms，允许 0 ms。\n\n按下面的顺序进行四次独立检查，每次满足条件就输出一行并累加告警数。\n\n- CPU 达到 80% 时输出 `Warning: CPU usage too high`\n- 内存达到 80% 时输出 `Warning: Memory usage too high`\n- 温度达到 70°C 时输出 `Warning: Temperature too high`\n- 不在线时输出 `Warning: Device offline`\n\n最后输出 `Total warnings: 数量` 和 `Device status: WARNING` 或 `Device status: NORMAL`。对照样例的大小写和空格，空行不影响判定。只需变量、运算符和条件语句。",
+          "explain": "为什么 delay 为 0 时应该保留？比较 ?? 和 || 的转换行为，再说明为什么用了独立的 if。",
+          "filename": "device.js",
+          "rubric": [
+            {
+              "criterion": "R1",
+              "standard": "四种告警的阈值、顺序、计数和最终状态正确"
+            },
+            {
+              "criterion": "R2",
+              "standard": "能解释类型转换、短路、空值和合法的 0"
+            },
+            {
+              "criterion": "R3",
+              "standard": "逻辑能同时处理多项告警，未硬编码样例输出"
+            }
+          ]
+        },
+        "attempt_no": 2,
+        "course_id": "c_ddd85082829f47e48d7dc2bd2255d21d",
+        "eligible": true,
+        "is_current": true,
+        "lesson": "基础语法与设备告警",
+        "lesson_id": "l_12ca4b263e914f3483f29a3ea23054bc",
+        "pass_score": 80,
+        "quiz": [
+          {
+            "correct": "string",
+            "ok": true,
+            "prompt": "let a = 10; a = \"20\"; console.log(typeof a);",
+            "selected": "string",
+            "why": "a 当前绑定的值是字符串，typeof 读取当前值的类型。"
+          },
+          {
+            "correct": "2",
+            "ok": true,
+            "prompt": "const obj = { x: 1 }; obj.x = 2; console.log(obj.x);",
+            "selected": "2",
+            "why": "const 限制重新赋值，现有对象的可写属性仍可改变。"
+          },
+          {
+            "correct": "\"1020\"（字符串）",
+            "ok": true,
+            "prompt": "console.log(10 + \"20\");",
+            "selected": "\"1020\"（字符串）",
+            "why": "其中一个操作数是字符串，+ 会拼接文本。"
+          },
+          {
+            "correct": "false",
+            "ok": true,
+            "prompt": "console.log(0 === false);",
+            "selected": "false",
+            "why": "严格比较中 number 和 boolean 的类型不同。"
+          },
+          {
+            "correct": "object",
+            "ok": true,
+            "prompt": "console.log(typeof null);",
+            "selected": "object",
+            "why": "typeof null 返回 \"object\"。检查 null 时请直接使用 === null。"
+          },
+          {
+            "correct": "true",
+            "ok": true,
+            "prompt": "console.log(Boolean(\"false\"));",
+            "selected": "true",
+            "why": "非空字符串会转成 true，与它的文字含义无关。"
+          },
+          {
+            "correct": "0",
+            "ok": true,
+            "prompt": "const delay = 0; console.log(delay ?? 500);",
+            "selected": "0",
+            "why": "?? 只在 null 和 undefined 时采用右侧默认值。"
+          },
+          {
+            "correct": "undefined",
+            "ok": true,
+            "prompt": "const device = {}; console.log(device.info?.version);",
+            "selected": "undefined",
+            "why": "info 缺失时可选链直接得到 undefined。"
+          },
+          {
+            "correct": "ReferenceError",
+            "ok": true,
+            "prompt": "if (true) { let x = 10; } console.log(x);",
+            "selected": "ReferenceError",
+            "why": "x 是块内绑定。出了块就无法访问它。"
+          },
+          {
+            "correct": "1",
+            "ok": true,
+            "prompt": "console.log(1 << 32);",
+            "selected": "1",
+            "why": "普通数字按 32 位移位，32 的低 5 位是 0。"
+          }
+        ],
+        "revision_id": "r_6065eca561964520a10dc99e922e7531",
+        "score": 100,
+        "solution": {
+          "answers": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            0,
+            0,
+            1,
+            3,
+            2
+          ],
+          "code": "const delay = device.delay ?? 500;\nconsole.log(\"Device:\", device.name);\nconsole.log(\"CPU:\", device.cpu + \"%\");\nconsole.log(\"Memory:\", device.memory + \"%\");\nconsole.log(\"Temperature:\", device.temperature + \"°C\");\nconsole.log(\"Delay:\", delay + \"ms\");\nlet n = 0;\nif (device.cpu >= 80) { console.log(\"Warning: CPU usage too high\"); n++; }\nif (device.memory >= 80) { console.log(\"Warning: Memory usage too high\"); n++; }\nif (device.temperature >= 70) { console.log(\"Warning: Temperature too high\"); n++; }\nif (!device.online) { console.log(\"Warning: Device offline\"); n++; }\nconsole.log(\"Total warnings:\", n);\nconsole.log(\"Device status:\", n ? \"WARNING\" : \"NORMAL\");",
+          "explanation": "|| 判断左边转换为布尔值的结果，0 是假值，会被替换。?? 仅替换 null 和 undefined。实验中输入 0、null、undefined、30 时，|| 的结果依次为 500、500、500、30，?? 依次得到 0、500、500、30。非空字符串 \"false\" 转布尔值仍为真。四个告警可同时出现，应使用独立的 if，不能用互斥的 else if。",
+          "module": ""
+        },
+        "submission_id": "s_d4f2011b77ca4b1ba3266ab1aaec7377",
+        "submitted_at": 1798360349,
+        "tests": {
+          "items": [
+            {
+              "actual": "Device: RK3588\nCPU: 85%\nMemory: 65%\nTemperature: 72°C\nDelay: 0ms\nWarning: CPU usage too high\nWarning: Temperature too high\nTotal warnings: 2\nDevice status: WARNING",
+              "elapsed_ms": 5,
+              "error": null,
+              "expected": "Device: RK3588\nCPU: 85%\nMemory: 65%\nTemperature: 72°C\nDelay: 0ms\nWarning: CPU usage too high\nWarning: Temperature too high\nTotal warnings: 2\nDevice status: WARNING",
+              "input": {
+                "cpu": 85,
+                "delay": 0,
+                "memory": 65,
+                "name": "RK3588",
+                "online": true,
+                "temperature": 72
+              },
+              "name": "RK3588 双告警",
+              "ok": true
+            },
+            {
+              "actual": "Device: Edge-2\nCPU: 80%\nMemory: 80%\nTemperature: 70°C\nDelay: 500ms\nWarning: CPU usage too high\nWarning: Memory usage too high\nWarning: Temperature too high\nTotal warnings: 3\nDevice status: WARNING",
+              "elapsed_ms": 3,
+              "error": null,
+              "expected": "Device: Edge-2\nCPU: 80%\nMemory: 80%\nTemperature: 70°C\nDelay: 500ms\nWarning: CPU usage too high\nWarning: Memory usage too high\nWarning: Temperature too high\nTotal warnings: 3\nDevice status: WARNING",
+              "input": {
+                "cpu": 80,
+                "memory": 80,
+                "name": "Edge-2",
+                "online": true,
+                "temperature": 70
+              },
+              "name": "恰好达到三个阈值",
+              "ok": true
+            },
+            {
+              "actual": "Device: Lab\nCPU: 79%\nMemory: 79%\nTemperature: 69°C\nDelay: 25ms\nTotal warnings: 0\nDevice status: NORMAL",
+              "elapsed_ms": 3,
+              "error": null,
+              "expected": "Device: Lab\nCPU: 79%\nMemory: 79%\nTemperature: 69°C\nDelay: 25ms\nTotal warnings: 0\nDevice status: NORMAL",
+              "input": {
+                "cpu": 79,
+                "delay": 25,
+                "memory": 79,
+                "name": "Lab",
+                "online": true,
+                "temperature": 69
+              },
+              "name": "全部正常",
+              "ok": true
+            },
+            {
+              "actual": "Device: Sensor\nCPU: 35%\nMemory: 65%\nTemperature: 41°C\nDelay: 500ms\nWarning: Device offline\nTotal warnings: 1\nDevice status: WARNING",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "Device: Sensor\nCPU: 35%\nMemory: 65%\nTemperature: 41°C\nDelay: 500ms\nWarning: Device offline\nTotal warnings: 1\nDevice status: WARNING",
+              "input": {
+                "cpu": 35,
+                "delay": null,
+                "memory": 65,
+                "name": "Sensor",
+                "online": false,
+                "temperature": 41
+              },
+              "name": "只有离线",
+              "ok": true
+            },
+            {
+              "actual": "Device: RK3588\nCPU: 85%\nMemory: 90%\nTemperature: 72°C\nDelay: 10ms\nWarning: CPU usage too high\nWarning: Memory usage too high\nWarning: Temperature too high\nWarning: Device offline\nTotal warnings: 4\nDevice status: WARNING",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "Device: RK3588\nCPU: 85%\nMemory: 90%\nTemperature: 72°C\nDelay: 10ms\nWarning: CPU usage too high\nWarning: Memory usage too high\nWarning: Temperature too high\nWarning: Device offline\nTotal warnings: 4\nDevice status: WARNING",
+              "input": {
+                "cpu": 85,
+                "delay": 10,
+                "memory": 90,
+                "name": "RK3588",
+                "online": false,
+                "temperature": 72
+              },
+              "name": "负载过高且离线",
+              "ok": true
+            },
+            {
+              "actual": "Device: RK3588\nCPU: 15%\nMemory: 98%\nTemperature: 25°C\nDelay: 0ms\nWarning: Memory usage too high\nTotal warnings: 1\nDevice status: WARNING",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "Device: RK3588\nCPU: 15%\nMemory: 98%\nTemperature: 25°C\nDelay: 0ms\nWarning: Memory usage too high\nTotal warnings: 1\nDevice status: WARNING",
+              "input": {
+                "cpu": 15,
+                "delay": 0,
+                "memory": 98,
+                "name": "RK3588",
+                "online": true,
+                "temperature": 25
+              },
+              "name": "只触发内存告警",
+              "ok": true
+            }
+          ],
+          "passed": 6,
+          "total": 6
+        },
+        "version": 1
+      },
+      "replay": {
+        "id": "s_c54620fe9913450da59fc4f61763756e",
+        "assessment": "a_09e50057d838424c92bf57c1910a037b",
+        "verdict": "pass"
+      }
+    },
+    {
+      "key": "02",
+      "attempt": {
+        "assessed_at": 1798360376,
+        "assessment": {
+          "evidence": [
+            {
+              "criterion": "R1",
+              "observation": "online === true 配合 Number.isFinite 排除了 1、字符串和缺失值，保留零度。没有排序输入，边界用例的 Z、F、A 顺序正确。"
+            },
+            {
+              "criterion": "R2",
+              "observation": "说明用 [0, -2, 5] 举例，三项平均 1.0，删掉零会算成 1.5。对 filter、map、reduce 和空数组的解释都符合实现。"
+            },
+            {
+              "criterion": "R3",
+              "observation": "isValid 单独负责判定。先求总和再调用 toFixed，避免拼接字符串。空集合分支没有除零。"
+            }
+          ],
+          "request_id": "course-review-02",
+          "submission_id": "s_b2d0d3a338bb4a66ba9b4e63e07830e2",
+          "suggestion": "通过。若读数来自持续数据流，可再试一次只累计总和和数量的单遍实现，比较两者的中间数组。",
+          "verdict": "pass"
+        },
+        "assessment_id": "a_efdc3524fd8446a28f00d9dafbca6ff3",
+        "assignment": {
+          "brief": "`input` 是包含 `devices` 数组和 `limit` 的对象。每条记录的 `id` 是唯一字符串。只统计 `online === true` 且 `temp` 是有限数字的记录。不要把字符串温度转成数字。\n\n写一个独立判断函数，依次输出三行。\n\n1. `Valid: 数量`\n2. `Hot: 名单`。温度达到 limit 的有效设备按输入顺序用英文逗号连接，没有则输出 `NONE`。\n3. `Average: 数值`。对全部有效设备取平均，保留一位小数。无有效记录时输出 `N/A`。\n\n不要改动原数组。特别检查零度读数、零阈值和空集合。",
+          "explain": "举出一条会被 filter(Boolean) 误删的读数。解释 filter、map 与 reduce 在你的程序中各自负责什么，以及如何处理空集合。",
+          "filename": "sensors.js",
+          "rubric": [
+            {
+              "criterion": "R1",
+              "standard": "筛选严格保留有效温度与在线状态，顺序和阈值正确"
+            },
+            {
+              "criterion": "R2",
+              "standard": "解释高阶函数的职责以及 0 和空数组的边界"
+            },
+            {
+              "criterion": "R3",
+              "standard": "把判断与格式化分开，平均值仅在输出时格式化"
+            }
+          ]
+        },
+        "attempt_no": 1,
+        "course_id": "c_ddd85082829f47e48d7dc2bd2255d21d",
+        "eligible": true,
+        "is_current": true,
+        "lesson": "函数、数组与对象",
+        "lesson_id": "l_48ec4b1f5cd24caa8996e3cbc23b453f",
+        "pass_score": 80,
+        "quiz": [
+          {
+            "correct": "undefined",
+            "ok": true,
+            "prompt": "const f = x => { x * 2 }; f(3) 返回什么？",
+            "selected": "undefined",
+            "why": "带语句块的箭头函数需要 return。"
+          },
+          {
+            "correct": "null",
+            "ok": true,
+            "prompt": "function g(n=7){return n}; g(null) 返回什么？",
+            "selected": "null",
+            "why": "显式 null 不触发默认参数。"
+          },
+          {
+            "correct": "filter",
+            "ok": true,
+            "prompt": "要保留符合条件的元素并返回新数组，用哪个方法？",
+            "selected": "filter",
+            "why": "filter 保留满足条件的元素并保持原顺序。"
+          },
+          {
+            "correct": "0",
+            "ok": true,
+            "prompt": "const {temp: t = 5} = {temp: 0}; t 的值是多少？",
+            "selected": "0",
+            "why": "别名为 t，存在的数字 0 不会触发解构默认值。"
+          },
+          {
+            "correct": "[0,3]",
+            "ok": true,
+            "prompt": "[0,\"12\",3,null].filter(Number.isFinite) 得到什么？",
+            "selected": "[0,3]",
+            "why": "Number.isFinite 不会先把非数字转换为数字。"
+          },
+          {
+            "correct": "undefined",
+            "ok": true,
+            "prompt": "[1,2].find(x=>x>8) 的结果？",
+            "selected": "undefined",
+            "why": "find 找不到时返回 undefined。"
+          },
+          {
+            "correct": "0",
+            "ok": true,
+            "prompt": "[].reduce((a,b)=>a+b,0) 的结果？",
+            "selected": "0",
+            "why": "空数组直接返回初始值。"
+          },
+          {
+            "correct": "true",
+            "ok": true,
+            "prompt": "[].every(Boolean) 返回什么？",
+            "selected": "true",
+            "why": "空集合不存在使条件为假的元素。"
+          },
+          {
+            "correct": "9",
+            "ok": true,
+            "prompt": "const a={n:{x:1}}; const b={...a}; b.n.x=9; a.n.x 是多少？",
+            "selected": "9",
+            "why": "展开复制第一层，嵌套的 n 仍指向同一对象。"
+          },
+          {
+            "correct": "\"10-21\"",
+            "ok": true,
+            "prompt": "[10,20].map((v,i)=>v+i).join('-') 的结果？",
+            "selected": "\"10-21\"",
+            "why": "map 的第二个参数从索引 0 开始。join 使用连字符拼接。"
+          }
+        ],
+        "revision_id": "r_532689d87db746c1ab2dee313492091d",
+        "score": 100,
+        "solution": {
+          "answers": [
+            1,
+            2,
+            0,
+            3,
+            1,
+            2,
+            0,
+            1,
+            3,
+            2
+          ],
+          "code": "const { devices, limit } = input;\nfunction isValid(row) {\n  return row.online === true && Number.isFinite(row.temp);\n}\n\nconst valid = devices.filter(isValid);\nconst hotIds = valid.filter(d => d.temp >= limit)\n  .map(d => d.id);\nconst total = valid.reduce((sum, d) => sum + d.temp, 0);\nconst avg = valid.length ? (total / valid.length).toFixed(1) : \"N/A\";\n\nconsole.log(\"Valid:\", valid.length);\nconsole.log(\"Hot:\", hotIds.length ? hotIds.join(\",\") : \"NONE\");\nconsole.log(\"Average:\", avg);",
+          "explanation": "[0, -2, 5] 中的 0 经 filter(Boolean) 会被排除，这会让平均值偏高。先用 filter 选在线且为有限数字的设备，二次筛选达到阈值的项，用 map 投影到 id 并保持顺序。reduce 从 0 累加全部有效温度，数组为空时输出 N/A，不参与除法或 toFixed。",
+          "module": ""
+        },
+        "submission_id": "s_b2d0d3a338bb4a66ba9b4e63e07830e2",
+        "submitted_at": 1798360364,
+        "tests": {
+          "items": [
+            {
+              "actual": "Valid: 2\nHot: B\nAverage: 70.5",
+              "elapsed_ms": 5,
+              "error": null,
+              "expected": "Valid: 2\nHot: B\nAverage: 70.5",
+              "input": {
+                "devices": [
+                  {
+                    "id": "A",
+                    "online": true,
+                    "temp": 69
+                  },
+                  {
+                    "id": "B",
+                    "online": true,
+                    "temp": 72
+                  },
+                  {
+                    "id": "C",
+                    "online": false,
+                    "temp": 90
+                  }
+                ],
+                "limit": 70
+              },
+              "name": "两台有效设备",
+              "ok": true
+            },
+            {
+              "actual": "Valid: 0\nHot: NONE\nAverage: N/A",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "Valid: 0\nHot: NONE\nAverage: N/A",
+              "input": {
+                "devices": [],
+                "limit": 70
+              },
+              "name": "无记录",
+              "ok": true
+            },
+            {
+              "actual": "Valid: 3\nHot: C,Z\nAverage: 1.0",
+              "elapsed_ms": 3,
+              "error": null,
+              "expected": "Valid: 3\nHot: C,Z\nAverage: 1.0",
+              "input": {
+                "devices": [
+                  {
+                    "id": "C",
+                    "online": true,
+                    "temp": 0
+                  },
+                  {
+                    "id": "A",
+                    "online": true,
+                    "temp": -2
+                  },
+                  {
+                    "id": "Z",
+                    "online": true,
+                    "temp": 5
+                  }
+                ],
+                "limit": 0
+              },
+              "name": "零阈值与负温",
+              "ok": true
+            },
+            {
+              "actual": "Valid: 0\nHot: NONE\nAverage: N/A",
+              "elapsed_ms": 3,
+              "error": null,
+              "expected": "Valid: 0\nHot: NONE\nAverage: N/A",
+              "input": {
+                "devices": [
+                  {
+                    "id": "A",
+                    "online": 1,
+                    "temp": 55
+                  },
+                  {
+                    "id": "B",
+                    "online": true,
+                    "temp": "72"
+                  },
+                  {
+                    "id": "C",
+                    "online": true,
+                    "temp": null
+                  },
+                  {
+                    "id": "D",
+                    "online": true
+                  }
+                ],
+                "limit": 50
+              },
+              "name": "损坏的样本",
+              "ok": true
+            },
+            {
+              "actual": "Valid: 3\nHot: Z,F,A\nAverage: 51.7",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "Valid: 3\nHot: Z,F,A\nAverage: 51.7",
+              "input": {
+                "devices": [
+                  {
+                    "id": "Z",
+                    "online": true,
+                    "temp": 50
+                  },
+                  {
+                    "id": "F",
+                    "online": true,
+                    "temp": 55
+                  },
+                  {
+                    "id": "A",
+                    "online": true,
+                    "temp": 50
+                  }
+                ],
+                "limit": 50
+              },
+              "name": "边界和顺序",
+              "ok": true
+            },
+            {
+              "actual": "Valid: 1\nHot: NONE\nAverage: 31.0",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "Valid: 1\nHot: NONE\nAverage: 31.0",
+              "input": {
+                "devices": [
+                  {
+                    "id": "x",
+                    "online": true,
+                    "temp": 31
+                  },
+                  {
+                    "id": "y",
+                    "online": false,
+                    "temp": 65
+                  }
+                ],
+                "limit": 45
+              },
+              "name": "全部低温",
+              "ok": true
+            }
+          ],
+          "passed": 6,
+          "total": 6
+        },
+        "version": 1
+      },
+      "replay": {
+        "id": "s_c9852c7ad8184cbaaa0679af5f4d0b66",
+        "assessment": "a_e5184cf9ddd94fe480c17997403224e7",
+        "verdict": "pass"
+      }
+    },
+    {
+      "key": "03",
+      "attempt": {
+        "assessed_at": 1798360393,
+        "assessment": {
+          "evidence": [
+            {
+              "criterion": "R1",
+              "observation": "开启条件是 >= 70，解除条件是 < 65。65 时保持告警，持续高温不重复上报。"
+            },
+            {
+              "criterion": "R2",
+              "observation": "每台设备首次出现才创建闭包。A、B、A 的交错例子足以区分共享状态和独立绑定，还正确说明了类方法接收者与 bind。"
+            },
+            {
+              "criterion": "R3",
+              "observation": "Map 能容纳 constructor 和 __proto__ 这两个编号。只在 HOT 和 OK 的状态转换上改计数，空输入和恢复后再次告警也都正确。"
+            }
+          ],
+          "request_id": "course-review-03",
+          "submission_id": "s_156ce7528c2d441fbc5c5ffab33bb749",
+          "suggestion": "通过。若后续有设备永久离线，可以给 Map 加一个明确的注销操作，并考虑注销前处于告警状态时如何维护 active。",
+          "verdict": "pass"
+        },
+        "assessment_id": "a_195c961d9fba4ee59feb09102691206d",
+        "assignment": {
+          "brief": "`input.events` 是按时间排序的记录，每条包含 `id` 与数字 `temp`。为每台设备建立独立状态，初始为正常。用闭包工厂或类实现监视器。\n\n- 正常时温度达到 70，进入告警并输出 `ID HOT`。\n- 告警中温度降到 65 以下，恢复并输出 `ID OK`。恰好 65 仍保持告警。\n- 其他情况不输出。事件须按到达顺序打印，最后输出 `Active: 仍在告警的设备数`。\n\n设备 ID 可能和对象属性重名。每次测试会创建全新环境。",
+          "explain": "状态存在哪里？举一组 A、B 交错的输入，解释为何不能共用一个 hot。若改用类，如何确保回调里的 this 正确？",
+          "filename": "watch.js",
+          "rubric": [
+            {
+              "criterion": "R1",
+              "standard": "开启和解除边界严格正确，持续告警不重复上报"
+            },
+            {
+              "criterion": "R2",
+              "standard": "每个 id 对应独立闭包或实例，能解释状态生命周期与 this"
+            },
+            {
+              "criterion": "R3",
+              "standard": "交错和特殊 ID 处理稳定，事件顺序和计数一致"
+            }
+          ]
+        },
+        "attempt_no": 1,
+        "course_id": "c_ddd85082829f47e48d7dc2bd2255d21d",
+        "eligible": true,
+        "is_current": true,
+        "lesson": "闭包、this 与原型",
+        "lesson_id": "l_4e64c26f582d488d918dda7c24b47263",
+        "pass_score": 80,
+        "quiz": [
+          {
+            "correct": "1",
+            "ok": true,
+            "prompt": "function make(){let n=0;return ()=>++n} const a=make(), b=make(); 执行 a(); a(); 后 b() 返回什么？",
+            "selected": "1",
+            "why": "a 和 b 捕获不同的局部绑定。"
+          },
+          {
+            "correct": "最新绑定的值",
+            "ok": true,
+            "prompt": "闭包中外部变量在函数调用前被重新赋值，函数通常读到什么？",
+            "selected": "最新绑定的值",
+            "why": "闭包访问词法环境里的绑定，变量可以继续变化。"
+          },
+          {
+            "correct": "3,3,3",
+            "ok": true,
+            "prompt": "for(var i=0;i<3;i++) arr.push(()=>i); 循环结束后这三个回调分别返回？",
+            "selected": "3,3,3",
+            "why": "三者共享同一个 var 绑定，循环结束时 i 是 3。"
+          },
+          {
+            "correct": "obj",
+            "ok": true,
+            "prompt": "以 obj.read() 调用一个未绑定的普通方法。方法中的 this 是谁？",
+            "selected": "obj",
+            "why": "点号左侧的对象是此次调用的接收者。"
+          },
+          {
+            "correct": "d.read.bind(d)",
+            "ok": true,
+            "prompt": "需要把依赖 this 的方法作为回调传递，哪个表达式返回固定接收者的函数？",
+            "selected": "d.read.bind(d)",
+            "why": "bind 返回函数，call 会立刻执行。"
+          },
+          {
+            "correct": "定义时的外层环境",
+            "ok": true,
+            "prompt": "箭头函数中的 this 来自哪里？",
+            "selected": "定义时的外层环境",
+            "why": "箭头函数没有自己独立的 this。"
+          },
+          {
+            "correct": "true",
+            "ok": true,
+            "prompt": "class C { f(){} } const a=new C(), b=new C(); a.f===b.f 的值？",
+            "selected": "true",
+            "why": "类中的普通实例方法定义在原型上。"
+          },
+          {
+            "correct": "false",
+            "ok": true,
+            "prompt": "class C { constructor(){this.x=0} f(){} } Object.hasOwn(new C(),'f') 的结果？",
+            "selected": "false",
+            "why": "f 是原型上的方法，不是实例自有字段。"
+          },
+          {
+            "correct": "Map",
+            "ok": true,
+            "prompt": "需要安全区分设备 ID 'constructor' 与 'toString'，更直接的键值容器是？",
+            "selected": "Map",
+            "why": "Map 的键空间与对象属性空间分离。"
+          },
+          {
+            "correct": "不输出新事件",
+            "ok": true,
+            "prompt": "当告警只允许上报一次，上次为告警，本次仍为告警，应该输出什么？",
+            "selected": "不输出新事件",
+            "why": "状态未变化时不重复触发事件。"
+          }
+        ],
+        "revision_id": "r_77a4b9e0ab3042568bf0a173bcb6a2f0",
+        "score": 100,
+        "solution": {
+          "answers": [
+            2,
+            0,
+            3,
+            1,
+            2,
+            0,
+            1,
+            3,
+            0,
+            2
+          ],
+          "code": "function makeWatcher() {\n  let hot = false;\n  return temp => {\n    if (!hot && temp >= 70) {\n      hot = true;\n      return \"HOT\";\n    }\n    if (hot && temp < 65) {\n      hot = false;\n      return \"OK\";\n    }\n    return null;\n  };\n}\n\nconst watchers = new Map();\nlet active = 0;\nfor (const { id, temp } of input.events) {\n  if (!watchers.has(id)) watchers.set(id, makeWatcher());\n  const change = watchers.get(id)(temp);\n  if (!change) continue;\n  active += change === \"HOT\" ? 1 : -1;\n  console.log(id, change);\n}\nconsole.log(\"Active:\", active);",
+          "explanation": "每次 makeWatcher() 创建新的 hot 绑定，Map 按设备保存返回的函数。A=71、B=72、A=65 之后，A 和 B 都应处于告警。共享一个 hot 会吞掉 B 的开启事件。若用类，保留 watcher.update(temp) 的方法调用，或先对回调使用 watcher.update.bind(watcher)，确保 this 指向对应实例。",
+          "module": ""
+        },
+        "submission_id": "s_156ce7528c2d441fbc5c5ffab33bb749",
+        "submitted_at": 1798360382,
+        "tests": {
+          "items": [
+            {
+              "actual": "A HOT\nA OK\nActive: 0",
+              "elapsed_ms": 5,
+              "error": null,
+              "expected": "A HOT\nA OK\nActive: 0",
+              "input": {
+                "events": [
+                  {
+                    "id": "A",
+                    "temp": 69
+                  },
+                  {
+                    "id": "A",
+                    "temp": 70
+                  },
+                  {
+                    "id": "A",
+                    "temp": 71
+                  },
+                  {
+                    "id": "A",
+                    "temp": 65
+                  },
+                  {
+                    "id": "A",
+                    "temp": 64
+                  }
+                ]
+              },
+              "name": "温度回落",
+              "ok": true
+            },
+            {
+              "actual": "A HOT\nB HOT\nA OK\nActive: 1",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "A HOT\nB HOT\nA OK\nActive: 1",
+              "input": {
+                "events": [
+                  {
+                    "id": "A",
+                    "temp": 76
+                  },
+                  {
+                    "id": "B",
+                    "temp": 65
+                  },
+                  {
+                    "id": "B",
+                    "temp": 72
+                  },
+                  {
+                    "id": "A",
+                    "temp": 60
+                  },
+                  {
+                    "id": "B",
+                    "temp": 65
+                  }
+                ]
+              },
+              "name": "设备交错",
+              "ok": true
+            },
+            {
+              "actual": "Active: 0",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "Active: 0",
+              "input": {
+                "events": []
+              },
+              "name": "没有事件",
+              "ok": true
+            },
+            {
+              "actual": "constructor HOT\n__proto__ HOT\n__proto__ OK\nActive: 1",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "constructor HOT\n__proto__ HOT\n__proto__ OK\nActive: 1",
+              "input": {
+                "events": [
+                  {
+                    "id": "constructor",
+                    "temp": 70
+                  },
+                  {
+                    "id": "__proto__",
+                    "temp": 81
+                  },
+                  {
+                    "id": "constructor",
+                    "temp": 65
+                  },
+                  {
+                    "id": "__proto__",
+                    "temp": 64
+                  }
+                ]
+              },
+              "name": "特殊设备编号",
+              "ok": true
+            },
+            {
+              "actual": "Active: 0",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "Active: 0",
+              "input": {
+                "events": [
+                  {
+                    "id": "C",
+                    "temp": 68
+                  },
+                  {
+                    "id": "C",
+                    "temp": 64
+                  },
+                  {
+                    "id": "B",
+                    "temp": 55
+                  }
+                ]
+              },
+              "name": "从未达到阈值",
+              "ok": true
+            },
+            {
+              "actual": "X HOT\nX OK\nX HOT\nActive: 1",
+              "elapsed_ms": 3,
+              "error": null,
+              "expected": "X HOT\nX OK\nX HOT\nActive: 1",
+              "input": {
+                "events": [
+                  {
+                    "id": "X",
+                    "temp": 90
+                  },
+                  {
+                    "id": "X",
+                    "temp": 61
+                  },
+                  {
+                    "id": "X",
+                    "temp": 70
+                  },
+                  {
+                    "id": "X",
+                    "temp": 66
+                  }
+                ]
+              },
+              "name": "同一设备再次告警",
+              "ok": true
+            }
+          ],
+          "passed": 6,
+          "total": 6
+        },
+        "version": 1
+      },
+      "replay": {
+        "id": "s_be743212a54341eea4bac1eb82d06c59",
+        "assessment": "a_ec3502af2aae412d942e61e346e111a2",
+        "verdict": "pass"
+      }
+    },
+    {
+      "key": "04-first",
+      "attempt": {
+        "assessed_at": 1798360419,
+        "assessment": {
+          "evidence": [
+            {
+              "criterion": "R1",
+              "observation": "六组结果都正确。零值当作成功，单项失败没有阻断后续设备。"
+            },
+            {
+              "criterion": "R2",
+              "observation": "说明中把 async 和并发等同了。async 表明函数返回 Promise，调用方仍然可以选择每次等待一项。"
+            },
+            {
+              "criterion": "R3",
+              "observation": "未达到并发要求。入口循环在第一个 await poll(d) 处暂停。给慢 A、快 B 的实验副本加日志得到 start A → end A → start B，证明 B 要等 A 完成才能启动。"
+            }
+          ],
+          "request_id": "course-review-04-first",
+          "submission_id": "s_9c1b094699a04a0abcd470ea3434f538",
+          "suggestion": "保留 poll 函数。把启动请求、等待结果和打印报告拆开。检查慢 A 结束之前有没有启动快 B，并解释如何保留拒绝原因。",
+          "verdict": "revise"
+        },
+        "assessment_id": "a_44a409ae18eb4c73bc2e01dd702924a7",
+        "assignment": {
+          "brief": "`input` 是设备数组，每项有 `id`、`wait`、`online` 和 `value`。起始代码提供一个仅用微任务模拟的异步函数 `poll`。保持该函数不变。\n\n1. 并发启动所有请求，使用 `Promise.allSettled` 或逐项捕获后 `Promise.all`。\n2. 按输入顺序逐行输出 `ID 数值`。失败时输出 `ID OFFLINE`，不要漏掉后续设备。\n3. 最后一行输出 `OK: 成功数/总数`。数值为 0 也算成功。\n\n这是对纯函数和异步控制流的练习，测试不会访问真实设备。",
+          "explain": "说明你在哪一行启动了所有请求。若直接在每个请求完成时打印，会有什么差异？遇到拒绝时其他结果如何保留？",
+          "filename": "poll.js",
+          "rubric": [
+            {
+              "criterion": "R1",
+              "standard": "按输入顺序完整打印每台设备和成功数，保留 0 和单项错误"
+            },
+            {
+              "criterion": "R2",
+              "standard": "能解释 Promise 的调度、结果顺序和拒绝传播"
+            },
+            {
+              "criterion": "R3",
+              "standard": "保留 poll 的异步语义，实际并发发起多个请求并等待完成"
+            }
+          ]
+        },
+        "attempt_no": 1,
+        "course_id": "c_ddd85082829f47e48d7dc2bd2255d21d",
+        "eligible": true,
+        "is_current": true,
+        "lesson": "事件循环与异步任务",
+        "lesson_id": "l_a39af820a6504ea387ad38e599c77207",
+        "pass_score": 80,
+        "quiz": [
+          {
+            "correct": "A C B",
+            "ok": true,
+            "prompt": "依次执行 log('A'); Promise.resolve().then(()=>log('B')); log('C'); 输出顺序？",
+            "selected": "A C B",
+            "why": "同步栈先打印 A、C，随后执行已排队的回调。"
+          },
+          {
+            "correct": "构造过程中立即",
+            "ok": true,
+            "prompt": "new Promise(executor) 何时调用 executor？",
+            "selected": "构造过程中立即",
+            "why": "构造器会同步调用执行器。"
+          },
+          {
+            "correct": "一个 Promise",
+            "ok": true,
+            "prompt": "async function read(){return 7} 调用 read() 会得到什么？",
+            "selected": "一个 Promise",
+            "why": "async 函数以 Promise 表示结果。"
+          },
+          {
+            "correct": "稍后恢复本异步函数",
+            "ok": true,
+            "prompt": "await 一个已完成的 Promise 时，后续语句会怎样？",
+            "selected": "稍后恢复本异步函数",
+            "why": "恢复本函数的工作被安排到异步执行阶段。"
+          },
+          {
+            "correct": "undefined",
+            "ok": true,
+            "prompt": "Promise.resolve(2).then(x=>{x+1}).then(log) 最后会打印？",
+            "selected": "undefined",
+            "why": "语句块没有 return，得到 undefined。"
+          },
+          {
+            "correct": "在 try 中 await 请求",
+            "ok": true,
+            "prompt": "要在同一层 try/catch 捕获异步拒绝，应该怎么做？",
+            "selected": "在 try 中 await 请求",
+            "why": "await 会把拒绝在当前位置作为异常抛出。"
+          },
+          {
+            "correct": "Promise.allSettled",
+            "ok": true,
+            "prompt": "一组 Promise 中有一项失败，必须保留每一项的结果，哪个最直接？",
+            "selected": "Promise.allSettled",
+            "why": "allSettled 等待全部结果，区分 fulfilled 与 rejected。"
+          },
+          {
+            "correct": "slow,fast",
+            "ok": true,
+            "prompt": "Promise.all([slow,fast]) 两项均成功，结果顺序是什么？",
+            "selected": "slow,fast",
+            "why": "结果按输入顺序返回。"
+          },
+          {
+            "correct": "不会因此自动取消",
+            "ok": true,
+            "prompt": "Promise.all 的一个任务失败后，其他已启动的任务怎样？",
+            "selected": "不会因此自动取消",
+            "why": "组合器改变的是整体 Promise 的状态。底层任务需要各自支持取消。"
+          },
+          {
+            "correct": "await Promise.all(items.map(load))",
+            "ok": true,
+            "prompt": "要让多个独立任务都先启动，再等待汇总，哪种写法合适？",
+            "selected": "await Promise.all(items.map(load))",
+            "why": "map 构造 Promise 数组，all 等待它们。for...of 逐个 await 会串行。"
+          }
+        ],
+        "revision_id": "r_db6e29f7d64e4fe5b3045e262cd40ce4",
+        "score": 100,
+        "solution": {
+          "answers": [
+            2,
+            0,
+            3,
+            1,
+            2,
+            0,
+            3,
+            1,
+            2,
+            0
+          ],
+          "code": "async function poll(d) {\n  for (let i = 0; i < d.wait; i++) await Promise.resolve();\n  if (!d.online) throw new Error(\"OFFLINE\");\n  return d.value;\n}\n\nlet ok = 0;\nfor (const d of input) {\n  try {\n    const v = await poll(d);\n    console.log(d.id, v);\n    ok++;\n  } catch (error) {\n    console.log(d.id, error.message);\n  }\n}\nconsole.log(\"OK:\", ok + \"/\" + input.length);",
+          "explanation": "我把 await 放到循环里，这样输出就按清单排列。只要使用 async 函数，设备应该已经并发了。用 catch 处理每一台的错误。",
+          "module": ""
+        },
+        "submission_id": "s_9c1b094699a04a0abcd470ea3434f538",
+        "submitted_at": 1798360399,
+        "tests": {
+          "items": [
+            {
+              "actual": "A 31\nB 22\nC OFFLINE\nOK: 2/3",
+              "elapsed_ms": 7,
+              "error": null,
+              "expected": "A 31\nB 22\nC OFFLINE\nOK: 2/3",
+              "input": [
+                {
+                  "id": "A",
+                  "online": true,
+                  "value": 31,
+                  "wait": 4
+                },
+                {
+                  "id": "B",
+                  "online": true,
+                  "value": 22,
+                  "wait": 0
+                },
+                {
+                  "id": "C",
+                  "online": false,
+                  "value": 99,
+                  "wait": 1
+                }
+              ],
+              "name": "先慢后快",
+              "ok": true
+            },
+            {
+              "actual": "B OFFLINE\nA 0\nOK: 1/2",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "B OFFLINE\nA 0\nOK: 1/2",
+              "input": [
+                {
+                  "id": "B",
+                  "online": false,
+                  "value": 8,
+                  "wait": 0
+                },
+                {
+                  "id": "A",
+                  "online": true,
+                  "value": 0,
+                  "wait": 3
+                }
+              ],
+              "name": "第一项失败",
+              "ok": true
+            },
+            {
+              "actual": "OK: 0/0",
+              "elapsed_ms": 1,
+              "error": null,
+              "expected": "OK: 0/0",
+              "input": [],
+              "name": "没有设备",
+              "ok": true
+            },
+            {
+              "actual": "X OFFLINE\nY OFFLINE\nOK: 0/2",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "X OFFLINE\nY OFFLINE\nOK: 0/2",
+              "input": [
+                {
+                  "id": "X",
+                  "online": false,
+                  "value": 0,
+                  "wait": 2
+                },
+                {
+                  "id": "Y",
+                  "online": false,
+                  "value": 7,
+                  "wait": 1
+                }
+              ],
+              "name": "全部离线",
+              "ok": true
+            },
+            {
+              "actual": "X -1\nX 0\nZ 7\nOK: 3/3",
+              "elapsed_ms": 3,
+              "error": null,
+              "expected": "X -1\nX 0\nZ 7\nOK: 3/3",
+              "input": [
+                {
+                  "id": "X",
+                  "online": true,
+                  "value": -1,
+                  "wait": 2
+                },
+                {
+                  "id": "X",
+                  "online": true,
+                  "value": 0,
+                  "wait": 0
+                },
+                {
+                  "id": "Z",
+                  "online": true,
+                  "value": 7,
+                  "wait": 6
+                }
+              ],
+              "name": "多个相同编号",
+              "ok": true
+            },
+            {
+              "actual": "q 22.5\nOK: 1/1",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "q 22.5\nOK: 1/1",
+              "input": [
+                {
+                  "id": "q",
+                  "online": true,
+                  "value": 22.5,
+                  "wait": 1
+                }
+              ],
+              "name": "一台在线",
+              "ok": true
+            }
+          ],
+          "passed": 6,
+          "total": 6
+        },
+        "version": 1
+      },
+      "practice": {
+        "title": "完成顺序与报告顺序",
+        "prompt": "令 A 等 4 个微任务，B 等 0 个，C 离线。用开始和结束日志验证 B 能先完成。交付时去掉诊断日志，报告仍应按 A、B、C 打印。",
+        "hint": "第一次遍历只创建 Promise，第二次遍历处理按输入顺序汇总的结果。"
+      },
+      "replay": {
+        "id": "s_28d76ed22b4949bea5865c098dc5a718",
+        "assessment": "a_6c75fdac2fb74944a49e9d9c74745851",
+        "verdict": "revise"
+      }
+    },
+    {
+      "key": "04",
+      "attempt": {
+        "assessed_at": 1798360457,
+        "assessment": {
+          "evidence": [
+            {
+              "criterion": "R1",
+              "observation": "六组报告仍然全部正确，包含首项失败、重复编号、零值和空数组。"
+            },
+            {
+              "criterion": "R2",
+              "observation": "能区分完成顺序和报告顺序，解释了 allSettled 中每个 fulfilled、rejected 结果的处理方式。"
+            },
+            {
+              "criterion": "R3",
+              "observation": "改为 map 启动请求再等待。额外日志显示 B、C 都在 A 完成之前启动，B 先结束。正式输出仍按 A、B、C 排列，并正确统计为 2/3。"
+            }
+          ],
+          "request_id": "course-review-04",
+          "submission_id": "s_abd002c4306746fabe42db5b3712e486",
+          "suggestion": "通过。这次修改不改变输出，却改变了请求调度。真实部署还应对并发数量设置上限，并区分超时和设备离线。",
+          "verdict": "pass"
+        },
+        "assessment_id": "a_6d3bf085c2dd4be1b666522173ee4cca",
+        "assignment": {
+          "brief": "`input` 是设备数组，每项有 `id`、`wait`、`online` 和 `value`。起始代码提供一个仅用微任务模拟的异步函数 `poll`。保持该函数不变。\n\n1. 并发启动所有请求，使用 `Promise.allSettled` 或逐项捕获后 `Promise.all`。\n2. 按输入顺序逐行输出 `ID 数值`。失败时输出 `ID OFFLINE`，不要漏掉后续设备。\n3. 最后一行输出 `OK: 成功数/总数`。数值为 0 也算成功。\n\n这是对纯函数和异步控制流的练习，测试不会访问真实设备。",
+          "explain": "说明你在哪一行启动了所有请求。若直接在每个请求完成时打印，会有什么差异？遇到拒绝时其他结果如何保留？",
+          "filename": "poll.js",
+          "rubric": [
+            {
+              "criterion": "R1",
+              "standard": "按输入顺序完整打印每台设备和成功数，保留 0 和单项错误"
+            },
+            {
+              "criterion": "R2",
+              "standard": "能解释 Promise 的调度、结果顺序和拒绝传播"
+            },
+            {
+              "criterion": "R3",
+              "standard": "保留 poll 的异步语义，实际并发发起多个请求并等待完成"
+            }
+          ]
+        },
+        "attempt_no": 2,
+        "course_id": "c_ddd85082829f47e48d7dc2bd2255d21d",
+        "eligible": true,
+        "is_current": true,
+        "lesson": "事件循环与异步任务",
+        "lesson_id": "l_a39af820a6504ea387ad38e599c77207",
+        "pass_score": 80,
+        "quiz": [
+          {
+            "correct": "A C B",
+            "ok": true,
+            "prompt": "依次执行 log('A'); Promise.resolve().then(()=>log('B')); log('C'); 输出顺序？",
+            "selected": "A C B",
+            "why": "同步栈先打印 A、C，随后执行已排队的回调。"
+          },
+          {
+            "correct": "构造过程中立即",
+            "ok": true,
+            "prompt": "new Promise(executor) 何时调用 executor？",
+            "selected": "构造过程中立即",
+            "why": "构造器会同步调用执行器。"
+          },
+          {
+            "correct": "一个 Promise",
+            "ok": true,
+            "prompt": "async function read(){return 7} 调用 read() 会得到什么？",
+            "selected": "一个 Promise",
+            "why": "async 函数以 Promise 表示结果。"
+          },
+          {
+            "correct": "稍后恢复本异步函数",
+            "ok": true,
+            "prompt": "await 一个已完成的 Promise 时，后续语句会怎样？",
+            "selected": "稍后恢复本异步函数",
+            "why": "恢复本函数的工作被安排到异步执行阶段。"
+          },
+          {
+            "correct": "undefined",
+            "ok": true,
+            "prompt": "Promise.resolve(2).then(x=>{x+1}).then(log) 最后会打印？",
+            "selected": "undefined",
+            "why": "语句块没有 return，得到 undefined。"
+          },
+          {
+            "correct": "在 try 中 await 请求",
+            "ok": true,
+            "prompt": "要在同一层 try/catch 捕获异步拒绝，应该怎么做？",
+            "selected": "在 try 中 await 请求",
+            "why": "await 会把拒绝在当前位置作为异常抛出。"
+          },
+          {
+            "correct": "Promise.allSettled",
+            "ok": true,
+            "prompt": "一组 Promise 中有一项失败，必须保留每一项的结果，哪个最直接？",
+            "selected": "Promise.allSettled",
+            "why": "allSettled 等待全部结果，区分 fulfilled 与 rejected。"
+          },
+          {
+            "correct": "slow,fast",
+            "ok": true,
+            "prompt": "Promise.all([slow,fast]) 两项均成功，结果顺序是什么？",
+            "selected": "slow,fast",
+            "why": "结果按输入顺序返回。"
+          },
+          {
+            "correct": "不会因此自动取消",
+            "ok": true,
+            "prompt": "Promise.all 的一个任务失败后，其他已启动的任务怎样？",
+            "selected": "不会因此自动取消",
+            "why": "组合器改变的是整体 Promise 的状态。底层任务需要各自支持取消。"
+          },
+          {
+            "correct": "await Promise.all(items.map(load))",
+            "ok": true,
+            "prompt": "要让多个独立任务都先启动，再等待汇总，哪种写法合适？",
+            "selected": "await Promise.all(items.map(load))",
+            "why": "map 构造 Promise 数组，all 等待它们。for...of 逐个 await 会串行。"
+          }
+        ],
+        "revision_id": "r_db6e29f7d64e4fe5b3045e262cd40ce4",
+        "score": 100,
+        "solution": {
+          "answers": [
+            2,
+            0,
+            3,
+            1,
+            2,
+            0,
+            3,
+            1,
+            2,
+            0
+          ],
+          "code": "async function poll(d) {\n  for (let i = 0; i < d.wait; i++) await Promise.resolve();\n  if (!d.online) throw new Error(\"OFFLINE\");\n  return d.value;\n}\n\nconst jobs = input.map(poll);\nconst settled = await Promise.allSettled(jobs);\nlet ok = 0;\nfor (const [i, result] of settled.entries()) {\n  const id = input[i].id;\n  if (result.status === \"fulfilled\") {\n    console.log(id, result.value);\n    ok++;\n  } else {\n    console.log(id, result.reason.message);\n  }\n}\nconsole.log(\"OK:\", ok + \"/\" + input.length);",
+          "explanation": "input.map(poll) 在遇到汇总的 await 之前就启动所有请求。慢 A 等待微任务期间，快 B 可以先返回。如果在设备完成时直接打印，B 会排到 A 前面。Promise.allSettled 等待每个结果，按输入序号提供状态和 value 或 reason，失败不会让其他设备的结果丢失。",
+          "module": ""
+        },
+        "submission_id": "s_abd002c4306746fabe42db5b3712e486",
+        "submitted_at": 1798360447,
+        "tests": {
+          "items": [
+            {
+              "actual": "A 31\nB 22\nC OFFLINE\nOK: 2/3",
+              "elapsed_ms": 7,
+              "error": null,
+              "expected": "A 31\nB 22\nC OFFLINE\nOK: 2/3",
+              "input": [
+                {
+                  "id": "A",
+                  "online": true,
+                  "value": 31,
+                  "wait": 4
+                },
+                {
+                  "id": "B",
+                  "online": true,
+                  "value": 22,
+                  "wait": 0
+                },
+                {
+                  "id": "C",
+                  "online": false,
+                  "value": 99,
+                  "wait": 1
+                }
+              ],
+              "name": "先慢后快",
+              "ok": true
+            },
+            {
+              "actual": "B OFFLINE\nA 0\nOK: 1/2",
+              "elapsed_ms": 4,
+              "error": null,
+              "expected": "B OFFLINE\nA 0\nOK: 1/2",
+              "input": [
+                {
+                  "id": "B",
+                  "online": false,
+                  "value": 8,
+                  "wait": 0
+                },
+                {
+                  "id": "A",
+                  "online": true,
+                  "value": 0,
+                  "wait": 3
+                }
+              ],
+              "name": "第一项失败",
+              "ok": true
+            },
+            {
+              "actual": "OK: 0/0",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "OK: 0/0",
+              "input": [],
+              "name": "没有设备",
+              "ok": true
+            },
+            {
+              "actual": "X OFFLINE\nY OFFLINE\nOK: 0/2",
+              "elapsed_ms": 4,
+              "error": null,
+              "expected": "X OFFLINE\nY OFFLINE\nOK: 0/2",
+              "input": [
+                {
+                  "id": "X",
+                  "online": false,
+                  "value": 0,
+                  "wait": 2
+                },
+                {
+                  "id": "Y",
+                  "online": false,
+                  "value": 7,
+                  "wait": 1
+                }
+              ],
+              "name": "全部离线",
+              "ok": true
+            },
+            {
+              "actual": "X -1\nX 0\nZ 7\nOK: 3/3",
+              "elapsed_ms": 3,
+              "error": null,
+              "expected": "X -1\nX 0\nZ 7\nOK: 3/3",
+              "input": [
+                {
+                  "id": "X",
+                  "online": true,
+                  "value": -1,
+                  "wait": 2
+                },
+                {
+                  "id": "X",
+                  "online": true,
+                  "value": 0,
+                  "wait": 0
+                },
+                {
+                  "id": "Z",
+                  "online": true,
+                  "value": 7,
+                  "wait": 6
+                }
+              ],
+              "name": "多个相同编号",
+              "ok": true
+            },
+            {
+              "actual": "q 22.5\nOK: 1/1",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "q 22.5\nOK: 1/1",
+              "input": [
+                {
+                  "id": "q",
+                  "online": true,
+                  "value": 22.5,
+                  "wait": 1
+                }
+              ],
+              "name": "一台在线",
+              "ok": true
+            }
+          ],
+          "passed": 6,
+          "total": 6
+        },
+        "version": 1
+      },
+      "replay": {
+        "id": "s_2e2aed47fcd84cf2b50b918884fff41a",
+        "assessment": "a_4aab984b52884ab0b87914a0ea68dd97",
+        "verdict": "pass"
+      }
+    },
+    {
+      "key": "05",
+      "attempt": {
+        "assessed_at": 1798360478,
+        "assessment": {
+          "evidence": [
+            {
+              "criterion": "R1",
+              "observation": "所有用例通过。排除非数字对象，trim 后剔除空串，有限数字和合法零值均能保留。"
+            },
+            {
+              "criterion": "R2",
+              "observation": "入口采用具名导入，normalize 负责转换并用 null 表示无效，classify 只判断级别。两个模块的职责清楚。"
+            },
+            {
+              "criterion": "R3",
+              "observation": "额外验证了所提的 [' 0 ', false, 制表符]，输出依次为 HOT 0、INVALID -、INVALID -，符合说明。"
+            }
+          ],
+          "request_id": "course-review-05",
+          "submission_id": "s_e899ee9d48824777999a4d1677ce0cd4",
+          "suggestion": "通过。若协议以后只接受十进制字符串，可以在 Number 转换前再判断格式，目前实现遵守了本题的转换约定。",
+          "verdict": "pass"
+        },
+        "assessment_id": "a_862af200fe694efd97163b108b3473c7",
+        "assignment": {
+          "brief": "在右侧编辑 `report.js` 和 `tools.js` 两个文件。输入为 `{ readings, limit }`，limit 是数字。\n\n1. 在 `tools.js` 中具名导出 `normalize(raw)`。有限数字原样保留，非空字符串先 trim，再用 Number 转换并验证。其余数据返回 null，包括布尔值、空白和非有限数。\n2. 具名导出 `classify(value, limit)`。null 得到 INVALID，数值达到 limit 为 HOT，其他为 OK。\n3. 在入口导入并调用两个函数。每项打印一行 `级别 数值`，无效值打印 `INVALID -`。空数组只打印 `EMPTY`。\n\n测试从入口文件运行，切换文件不会丢弃正在编辑的内容。",
+          "explain": "说清入口文件与工具模块各自负责什么。为什么转换前要排除空字符串和布尔值？给出一组你自己设计的边界测试。",
+          "filename": "report.js",
+          "rubric": [
+            {
+              "criterion": "R1",
+              "standard": "能处理空串、非法项、数字字符串和零值并按顺序输出"
+            },
+            {
+              "criterion": "R2",
+              "standard": "确实使用具名导入导出，两个纯函数的职责清楚"
+            },
+            {
+              "criterion": "R3",
+              "standard": "说明类型守卫的理由和有效的边界测试"
+            }
+          ]
+        },
+        "attempt_no": 1,
+        "course_id": "c_ddd85082829f47e48d7dc2bd2255d21d",
+        "eligible": true,
+        "is_current": true,
+        "lesson": "ES 模块与包管理",
+        "lesson_id": "l_d282d4337e0e4c0fbe44420e338feb04",
+        "pass_score": 80,
+        "quiz": [
+          {
+            "correct": "import { normalize } from \"./tools.js\"",
+            "ok": true,
+            "prompt": "把工具模块中名为 normalize 的函数以原名具名导入，哪种写法正确？",
+            "selected": "import { normalize } from \"./tools.js\"",
+            "why": "具名导入使用花括号，名字需要匹配导出。"
+          },
+          {
+            "correct": "count",
+            "ok": true,
+            "prompt": "import { n as count } ... 之后，本地使用哪个名字？",
+            "selected": "count",
+            "why": "as 后面是本地绑定名。"
+          },
+          {
+            "correct": "1",
+            "ok": true,
+            "prompt": "一个 ES 模块最多可以有几个默认导出？",
+            "selected": "1",
+            "why": "默认导出最多一个，具名导出可有多个。"
+          },
+          {
+            "correct": "undefined",
+            "ok": true,
+            "prompt": "ES 模块顶层的 this 是什么？",
+            "selected": "undefined",
+            "why": "模块代码在严格模式下运行，顶层 this 为 undefined。"
+          },
+          {
+            "correct": "新值",
+            "ok": true,
+            "prompt": "导出模块用函数更新 export let n，导入方下次读 n 时看到什么？",
+            "selected": "新值",
+            "why": "导入的活动绑定可以反映导出方的更新。"
+          },
+          {
+            "correct": "不能直接重新绑定",
+            "ok": true,
+            "prompt": "导入方能直接给 import { n } 中的 n 重新赋值吗？",
+            "selected": "不能直接重新绑定",
+            "why": "导入绑定由导出模块管理。"
+          },
+          {
+            "correct": "package.json",
+            "ok": true,
+            "prompt": "声明项目脚本与直接依赖的常用文件是？",
+            "selected": "package.json",
+            "why": "package.json 中有 scripts 和 dependencies 等字段。"
+          },
+          {
+            "correct": "记录依赖的具体解析版本",
+            "ok": true,
+            "prompt": "锁文件的主要作用是什么？",
+            "selected": "记录依赖的具体解析版本",
+            "why": "锁文件记录了依赖及解析信息，有助于复现安装。"
+          },
+          {
+            "correct": "npm ci",
+            "ok": true,
+            "prompt": "在有有效锁文件且清单一致的工程中，哪条命令常用于 CI 干净安装？",
+            "selected": "npm ci",
+            "why": "npm ci 按项目锁文件安装，要求与清单一致。"
+          },
+          {
+            "correct": "只按输入温度返回告警级别的函数",
+            "ok": true,
+            "prompt": "下列函数中，哪个最容易用固定输入重复测试？",
+            "selected": "只按输入温度返回告警级别的函数",
+            "why": "确定的纯函数不依赖网络或变化的外部状态。"
+          }
+        ],
+        "revision_id": "r_ed56f217d6164c7fa762a4020543fed9",
+        "score": 100,
+        "solution": {
+          "answers": [
+            1,
+            0,
+            3,
+            2,
+            1,
+            3,
+            0,
+            2,
+            1,
+            3
+          ],
+          "code": "import { normalize, classify } from \"./tools.js\";\n\nif (input.readings.length === 0) console.log(\"EMPTY\");\nfor (const raw of input.readings) {\n  const n = normalize(raw);\n  console.log(classify(n, input.limit), n ?? \"-\");\n}",
+          "explanation": "工具模块只做转换和判定，入口文件迭代并负责显示。Number('  ') 和 Number(false) 都会得到 0，因此先检查输入和 trim 后的长度。比如阈值为 0，' 0 ' 应为 HOT 0，false 与制表符都应为 INVALID -。转换后的 0 必须用 ?? 保留。",
+          "module": "export function normalize(raw) {\n  if (typeof raw === \"string\") {\n    const s = raw.trim();\n    if (!s) return null;\n    const num = Number(s);\n    return Number.isFinite(num) ? num : null;\n  }\n  return Number.isFinite(raw) ? raw : null;\n}\n\nexport function classify(value, limit) {\n  if (value === null) return \"INVALID\";\n  return value >= limit ? \"HOT\" : \"OK\";\n}"
+        },
+        "submission_id": "s_e899ee9d48824777999a4d1677ce0cd4",
+        "submitted_at": 1798360462,
+        "tests": {
+          "items": [
+            {
+              "actual": "HOT 70\nOK 69\nINVALID -\nINVALID -\nINVALID -\nOK 0",
+              "elapsed_ms": 6,
+              "error": null,
+              "expected": "HOT 70\nOK 69\nINVALID -\nINVALID -\nINVALID -\nOK 0",
+              "input": {
+                "limit": 70,
+                "readings": [
+                  " 70 ",
+                  69,
+                  null,
+                  false,
+                  "bad",
+                  0
+                ]
+              },
+              "name": "混合类型",
+              "ok": true
+            },
+            {
+              "actual": "EMPTY",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "EMPTY",
+              "input": {
+                "limit": 40,
+                "readings": []
+              },
+              "name": "空数组",
+              "ok": true
+            },
+            {
+              "actual": "INVALID -\nINVALID -\nHOT 0\nOK -1.25\nINVALID -",
+              "elapsed_ms": 3,
+              "error": null,
+              "expected": "INVALID -\nINVALID -\nHOT 0\nOK -1.25\nINVALID -",
+              "input": {
+                "limit": 0,
+                "readings": [
+                  "",
+                  "  ",
+                  "0",
+                  "-1.25",
+                  true
+                ]
+              },
+              "name": "空白与字符串零",
+              "ok": true
+            },
+            {
+              "actual": "OK 69.9\nHOT 70\nINVALID -\nINVALID -",
+              "elapsed_ms": 3,
+              "error": null,
+              "expected": "OK 69.9\nHOT 70\nINVALID -\nINVALID -",
+              "input": {
+                "limit": 70,
+                "readings": [
+                  "6.99e1",
+                  "7e1",
+                  "1e999",
+                  "Infinity"
+                ]
+              },
+              "name": "边界与指数",
+              "ok": true
+            },
+            {
+              "actual": "INVALID -\nINVALID -\nINVALID -\nHOT 32",
+              "elapsed_ms": 4,
+              "error": null,
+              "expected": "INVALID -\nINVALID -\nINVALID -\nHOT 32",
+              "input": {
+                "limit": 32,
+                "readings": [
+                  [],
+                  [
+                    1
+                  ],
+                  {},
+                  32
+                ]
+              },
+              "name": "复合类型",
+              "ok": true
+            },
+            {
+              "actual": "INVALID -\nINVALID -\nOK 0\nHOT 25.5",
+              "elapsed_ms": 3,
+              "error": null,
+              "expected": "INVALID -\nINVALID -\nOK 0\nHOT 25.5",
+              "input": {
+                "limit": 10,
+                "readings": [
+                  "72°C",
+                  "30ms",
+                  "0.00",
+                  " 25.50 "
+                ]
+              },
+              "name": "单位污染",
+              "ok": true
+            }
+          ],
+          "passed": 6,
+          "total": 6
+        },
+        "version": 1
+      },
+      "replay": {
+        "id": "s_f676ccf710914c9dbc9d257e73b92b0c",
+        "assessment": "a_f1f4bb98509e46da8ef4dcd8c2705bf1",
+        "verdict": "pass"
+      }
+    },
+    {
+      "key": "06",
+      "attempt": {
+        "assessed_at": 1798360506,
+        "assessment": {
+          "evidence": [
+            {
+              "criterion": "R1",
+              "observation": "正确优先报告连接失败和 HTTP 状态。对 299、300、空正文、null 和字符串读数的结果均符合预期。"
+            },
+            {
+              "criterion": "R2",
+              "observation": "说明中给出两种 HTTP 成功却不可用的情况。null 缺少字段，空正文存在 JSON 语法问题。"
+            },
+            {
+              "criterion": "R3",
+              "observation": "请求和解析各自使用小范围 try/catch，字段检查使用可选链和 Number.isFinite。未读取网络，也没有依赖固定设备名。"
+            }
+          ],
+          "request_id": "course-review-06",
+          "submission_id": "s_9ca6e0a9ac814fa2a86fd57772bbec5a",
+          "suggestion": "通过。下一步可让 inspect 返回结构化状态和数值，入口最后再拼接字符串，避免后续统计依赖 startsWith。真实读取响应体失败也应独立处理。",
+          "verdict": "pass"
+        },
+        "assessment_id": "a_628253fb4f8d453984e74524c415572d",
+        "assignment": {
+          "brief": "`input` 是有序的模拟请求数组。保留起始代码的 `request`。请实现 `inspect`，为每条记录按下列优先级返回一个字符串。\n\n1. 请求拒绝返回 `NETWORK`。\n2. HTTP 未成功返回 `HTTP_状态码`，例如 `HTTP_503`。此时即使正文非法也不要解析。\n3. 正文不是合法 JSON，返回 `JSON`。\n4. 正文中 temp 不是有限数字，返回 `DATA`。合法 JSON 中的 null 也应这样处理。\n5. 成功返回 `OK 数字`，保留 0 和负数。\n\n按输入顺序逐行打印 `ID 结果`，最后一行 `Failed: 失败数`。空输入只打印最后一行。",
+          "explain": "若一台设备返回 503 和不合法的 JSON，应报告哪个错误？再说明一个 HTTP 成功却不能作为有效读数的例子。",
+          "filename": "decode.js",
+          "rubric": [
+            {
+              "criterion": "R1",
+              "standard": "错误优先级正确，保留设备编号、顺序与全部失败数"
+            },
+            {
+              "criterion": "R2",
+              "standard": "能说明 HTTP 状态、连接失败、JSON 语法与业务字段的差别"
+            },
+            {
+              "criterion": "R3",
+              "standard": "仅在必要范围内捕获异常，未访问真实网络或硬编码输入"
+            }
+          ]
+        },
+        "attempt_no": 1,
+        "course_id": "c_ddd85082829f47e48d7dc2bd2255d21d",
+        "eligible": true,
+        "is_current": true,
+        "lesson": "接口数据与异常处理",
+        "lesson_id": "l_cbc34a3b47654d71a035994c234bbd4c",
+        "pass_score": 80,
+        "quiz": [
+          {
+            "correct": "process.argv",
+            "ok": true,
+            "prompt": "下面哪个由 Node.js 宿主环境提供？",
+            "selected": "process.argv",
+            "why": "process 是 Node.js 的宿主接口，本地纯 JS 实验区不暴露它。"
+          },
+          {
+            "correct": "null",
+            "ok": true,
+            "prompt": "JSON.parse('null') 的结果是？",
+            "selected": "null",
+            "why": "null 是合法的 JSON 值。"
+          },
+          {
+            "correct": "{\"a\":1}",
+            "ok": true,
+            "prompt": "哪个文本是合法 JSON？",
+            "selected": "{\"a\":1}",
+            "why": "键必须双引号包围，末尾不能有多余的逗号。"
+          },
+          {
+            "correct": "{\"y\":0}",
+            "ok": true,
+            "prompt": "JSON.stringify({x:undefined,y:0}) 会返回？",
+            "selected": "{\"y\":0}",
+            "why": "undefined 对象字段被忽略，0 保留。"
+          },
+          {
+            "correct": "不一定，应检查 response.ok",
+            "ok": true,
+            "prompt": "HTTP 返回 404，fetch 一定会因这个状态码拒绝吗？",
+            "selected": "不一定，应检查 response.ok",
+            "why": "收到 HTTP 响应时通常仍会得到 Response。"
+          },
+          {
+            "correct": "204",
+            "ok": true,
+            "prompt": "下列状态码中，哪个通常使 Response.ok 为 true？",
+            "selected": "204",
+            "why": "响应成功范围为 200 到 299，成功并不总有正文。"
+          },
+          {
+            "correct": "JSON 语法错误",
+            "ok": true,
+            "prompt": "JSON.parse('{') 更适合归入哪类错误？",
+            "selected": "JSON 语法错误",
+            "why": "文本不完整，解析会抛出 SyntaxError。"
+          },
+          {
+            "correct": "Number.isFinite(v)",
+            "ok": true,
+            "prompt": "应当接受 0 并拒绝 \"0\" 时，应使用什么检查？",
+            "selected": "Number.isFinite(v)",
+            "why": "Number.isFinite 只接受有限 number。"
+          },
+          {
+            "correct": "协议双方使用字符串传输编号",
+            "ok": true,
+            "prompt": "如何避免设备长编号在传输时丢失整数精度？",
+            "selected": "协议双方使用字符串传输编号",
+            "why": "标识符不参与数值计算，字符串能完整保留每个字符。"
+          },
+          {
+            "correct": "为每项保存成功值或明确错误，再统一汇总",
+            "ok": true,
+            "prompt": "批量解析时如何避免一条坏记录吞掉所有结果？",
+            "selected": "为每项保存成功值或明确错误，再统一汇总",
+            "why": "每台设备的错误在自己的处理流程里分类。"
+          }
+        ],
+        "revision_id": "r_fbbe0f6a75244082b6b1f00398f3d1b9",
+        "score": 100,
+        "solution": {
+          "answers": [
+            3,
+            1,
+            2,
+            0,
+            0,
+            2,
+            1,
+            3,
+            1,
+            2
+          ],
+          "code": "async function request(row) {\n  if (row.fail) throw new Error(\"connection\");\n  return {\n    status: row.status,\n    ok: row.status >= 200 && row.status < 300,\n    text: async () => row.body\n  };\n}\n\nasync function inspect(row) {\n  let response;\n  try { response = await request(row); }\n  catch { return \"NETWORK\"; }\n  if (!response.ok) return \"HTTP_\" + response.status;\n\n  const body = await response.text();\n  let record;\n  try { record = JSON.parse(body); }\n  catch { return \"JSON\"; }\n  if (!Number.isFinite(record?.temp)) return \"DATA\";\n  return \"OK \" + record.temp;\n}\n\nlet failed = 0;\nfor (const row of input) {\n  const result = await inspect(row);\n  console.log(row.id, result);\n  if (!result.startsWith(\"OK \")) failed++;\n}\nconsole.log(\"Failed:\", failed);",
+          "explanation": "连接拒绝时没有可用 HTTP 响应，所以先记 NETWORK。若响应为 503，即使正文是非法 JSON 也应返回 HTTP_503，不读取正文。HTTP 200 与正文 'null' 的组合能解析，却没有有效的 temp，属于 DATA。空的 204 正文则在 JSON.parse 时失败。",
+          "module": ""
+        },
+        "submission_id": "s_9ca6e0a9ac814fa2a86fd57772bbec5a",
+        "submitted_at": 1798360483,
+        "tests": {
+          "items": [
+            {
+              "actual": "A OK 0\nB HTTP_503\nC JSON\nD DATA\nE NETWORK\nFailed: 4",
+              "elapsed_ms": 9,
+              "error": null,
+              "expected": "A OK 0\nB HTTP_503\nC JSON\nD DATA\nE NETWORK\nFailed: 4",
+              "input": [
+                {
+                  "body": "{\"temp\":0}",
+                  "fail": false,
+                  "id": "A",
+                  "status": 200
+                },
+                {
+                  "body": "busy",
+                  "fail": false,
+                  "id": "B",
+                  "status": 503
+                },
+                {
+                  "body": "{",
+                  "fail": false,
+                  "id": "C",
+                  "status": 200
+                },
+                {
+                  "body": "{\"temp\":\"72\"}",
+                  "fail": false,
+                  "id": "D",
+                  "status": 200
+                },
+                {
+                  "body": "",
+                  "fail": true,
+                  "id": "E",
+                  "status": 0
+                }
+              ],
+              "name": "混合结果",
+              "ok": true
+            },
+            {
+              "actual": "n NETWORK\ns HTTP_404\nFailed: 2",
+              "elapsed_ms": 4,
+              "error": null,
+              "expected": "n NETWORK\ns HTTP_404\nFailed: 2",
+              "input": [
+                {
+                  "body": "{",
+                  "fail": true,
+                  "id": "n",
+                  "status": 404
+                },
+                {
+                  "body": "{",
+                  "fail": false,
+                  "id": "s",
+                  "status": 404
+                }
+              ],
+              "name": "连接优先",
+              "ok": true
+            },
+            {
+              "actual": "a JSON\nb DATA\nc OK -3.5\nFailed: 2",
+              "elapsed_ms": 5,
+              "error": null,
+              "expected": "a JSON\nb DATA\nc OK -3.5\nFailed: 2",
+              "input": [
+                {
+                  "body": "",
+                  "fail": false,
+                  "id": "a",
+                  "status": 204
+                },
+                {
+                  "body": "null",
+                  "fail": false,
+                  "id": "b",
+                  "status": 200
+                },
+                {
+                  "body": "{\"temp\":-3.5}",
+                  "fail": false,
+                  "id": "c",
+                  "status": 201
+                }
+              ],
+              "name": "空响应与空值",
+              "ok": true
+            },
+            {
+              "actual": "a DATA\nb DATA\nc DATA\nFailed: 3",
+              "elapsed_ms": 5,
+              "error": null,
+              "expected": "a DATA\nb DATA\nc DATA\nFailed: 3",
+              "input": [
+                {
+                  "body": "[]",
+                  "fail": false,
+                  "id": "a",
+                  "status": 200
+                },
+                {
+                  "body": "{}",
+                  "fail": false,
+                  "id": "b",
+                  "status": 200
+                },
+                {
+                  "body": "{\"temp\":false}",
+                  "fail": false,
+                  "id": "c",
+                  "status": 200
+                }
+              ],
+              "name": "字段缺失",
+              "ok": true
+            },
+            {
+              "actual": "e OK 21\ng HTTP_300\nFailed: 1",
+              "elapsed_ms": 3,
+              "error": null,
+              "expected": "e OK 21\ng HTTP_300\nFailed: 1",
+              "input": [
+                {
+                  "body": "{\"temp\":21}",
+                  "fail": false,
+                  "id": "e",
+                  "status": 299
+                },
+                {
+                  "body": "{\"temp\":13}",
+                  "fail": false,
+                  "id": "g",
+                  "status": 300
+                }
+              ],
+              "name": "成功范围",
+              "ok": true
+            },
+            {
+              "actual": "Failed: 0",
+              "elapsed_ms": 2,
+              "error": null,
+              "expected": "Failed: 0",
+              "input": [],
+              "name": "无请求",
+              "ok": true
+            }
+          ],
+          "passed": 6,
+          "total": 6
+        },
+        "version": 1
+      },
+      "replay": {
+        "id": "s_acaf55488c2c45d7868ef7b506c69f29",
+        "assessment": "a_8443cea802ea4fa1b8bc1cb8f524ca27",
+        "verdict": "pass"
+      }
+    },
+    {
+      "key": "07",
+      "attempt": {
+        "assessed_at": 1798360523,
+        "assessment": {
+          "evidence": [
+            {
+              "criterion": "R1",
+              "observation": "8 组项目用例全部通过。混合设备中四种状态各计一次，空输入仍有全零汇总，重复 ID 的两次采样各占一行。"
+            },
+            {
+              "criterion": "R2",
+              "observation": "工具模块的 classify 只根据正文和阈值判定。入口先用 map 启动每台设备的请求，再按原索引整理结果。单台离线会被单独捕获。"
+            },
+            {
+              "criterion": "R3",
+              "observation": "使用 ?? 保留零阈值，数值类型和 0–100% 边界均有检查。额外复跑同名设备的慢、快两条请求，结果依次为 A WARN、A OK，汇总 1、1、0、0。"
+            },
+            {
+              "criterion": "R4",
+              "observation": "对有界输入下 O(n) 的处理量与结果空间解释合理，指出了实际部署的并发、超时、取消与日志风险。"
+            }
+          ],
+          "request_id": "course-review-07",
+          "submission_id": "s_e25ba0a3dd3e4aa6b6fb6b078949ee35",
+          "suggestion": "结课通过。可以把采集函数作为参数传入，再做一次并发上限为 3 的实验。继续沿用现有用例，确保调整调度策略不改变报告顺序。",
+          "verdict": "pass"
+        },
+        "assessment_id": "a_aa6b9f4004044e8c90d3f71f4beb2847",
+        "assignment": {
+          "brief": "独立完成一个双文件巡检工具。输入为 `{ limit?, devices }`。入口保留提供的 `fetchStatus`，每项请求一次，先启动全部请求，再按输入顺序报告。在 `tools.js` 中导出至少一个纯函数，并在入口具名导入使用。\n\n每条记录打印 `ID 状态`。判断顺序如下。\n\n1. 请求失败为 `OFFLINE`。\n2. 正文无法解析为 JSON，或缺少有限数字 cpu、memory、temperature，或 cpu 或 memory 不在闭区间 [0, 100]，均为 `INVALID`。\n3. CPU 或内存达到 80，或者温度达到 `input.limit ?? 70`，为 `WARN`。\n4. 其他为 `OK`。\n\n每条记录只计一次，重复 ID 也保留。最后输出一行 `Summary: OK=数量 WARN=数量 OFFLINE=数量 INVALID=数量`。空清单也输出全零汇总。不能硬编码样例。",
+          "explain": "解释模块分工和并发方式，给出一个自设计边界用例、预测结果和验证方法。估算 n 条记录的时间与空间开销，说明接入真实设备前还缺哪些能力。",
+          "filename": "main.js",
+          "rubric": [
+            {
+              "criterion": "R1",
+              "standard": "采集按输入顺序完整输出，异常类别与四项计数正确"
+            },
+            {
+              "criterion": "R2",
+              "standard": "使用可复用的纯函数模块，异步任务并发启动且不会因单台失败中断"
+            },
+            {
+              "criterion": "R3",
+              "standard": "能解释零阈值、无效值、重复 ID 的处理，提出有效的额外测试"
+            },
+            {
+              "criterion": "R4",
+              "standard": "说明复杂度、并发边界与真实部署前的改进项"
+            }
+          ]
+        },
+        "attempt_no": 1,
+        "course_id": "c_ddd85082829f47e48d7dc2bd2255d21d",
+        "eligible": true,
+        "is_current": true,
+        "lesson": "项目实战 · 设备巡检",
+        "lesson_id": "l_81970933699d4c1db6bf3a3f7e79cbfb",
+        "pass_score": 80,
+        "quiz": [
+          {
+            "correct": "limit ?? 70",
+            "ok": true,
+            "prompt": "给温度阈值设置默认值 70，同时保留合法的 0，应该使用？",
+            "selected": "limit ?? 70",
+            "why": "空值合并只为 null 和 undefined 使用默认值。"
+          },
+          {
+            "correct": "cpu >= 80",
+            "ok": true,
+            "prompt": "CPU 达到 80 需要告警，条件应当怎样写？",
+            "selected": "cpu >= 80",
+            "why": "达到阈值包括相等和超过。"
+          },
+          {
+            "correct": "INVALID",
+            "ok": true,
+            "prompt": "JSON 解析成功，cpu 却为字符串 '85'，项目要求数字类型，应该归入哪一类？",
+            "selected": "INVALID",
+            "why": "先验证数据类型，再判阈值，不能让比较运算顺手转换。"
+          },
+          {
+            "correct": "OFFLINE",
+            "ok": true,
+            "prompt": "设备连接失败且记录包含上次的高温缓存，本次状态应是什么？",
+            "selected": "OFFLINE",
+            "why": "先依据本次采集成败分类。"
+          },
+          {
+            "correct": "等待汇总后按输入顺序遍历",
+            "ok": true,
+            "prompt": "并发请求中，最稳妥的打印位置是？",
+            "selected": "等待汇总后按输入顺序遍历",
+            "why": "按输入顺序汇总，避免到达时序改变报告。"
+          },
+          {
+            "correct": "保留有序数组或逐项索引",
+            "ok": true,
+            "prompt": "清单中设备 ID 重复时，怎样保证每条记录都输出？",
+            "selected": "保留有序数组或逐项索引",
+            "why": "条目粒度是一次请求，同一设备也可能有多次采样。"
+          },
+          {
+            "correct": "判定一条已解析记录是否合格",
+            "ok": true,
+            "prompt": "纯计算模块适合承担哪项工作？",
+            "selected": "判定一条已解析记录是否合格",
+            "why": "只处理传入数据的函数容易复用和测试。"
+          },
+          {
+            "correct": "四种状态计数和等于输入条数",
+            "ok": true,
+            "prompt": "哪项约束适合用于自动检查每份报告？",
+            "selected": "四种状态计数和等于输入条数",
+            "why": "每条输入恰好进入一种状态。"
+          },
+          {
+            "correct": "69、70、71",
+            "ok": true,
+            "prompt": "阈值 70 的关键边界测试应该包含哪组温度？",
+            "selected": "69、70、71",
+            "why": "相等边界能发现将 >= 错写成 > 的问题。"
+          },
+          {
+            "correct": "超时、取消、并发上限和敏感日志处理",
+            "ok": true,
+            "prompt": "迁移到大量真实设备时，最应补充哪一组能力？",
+            "selected": "超时、取消、并发上限和敏感日志处理",
+            "why": "真实环境还需要控制资源与敏感信息，离线用例不会替你验证这些能力。"
+          }
+        ],
+        "revision_id": "r_f03308914af842de9b45827c7a092b2e",
+        "score": 100,
+        "solution": {
+          "answers": [
+            1,
+            2,
+            0,
+            3,
+            1,
+            0,
+            2,
+            3,
+            1,
+            2
+          ],
+          "code": "import { classify } from \"./tools.js\";\n\nasync function fetchStatus(item) {\n  for (let i = 0; i < item.wait; i++) await Promise.resolve();\n  if (!item.online) throw new Error(\"OFFLINE\");\n  return item.body;\n}\n\nconst limit = input.limit ?? 70;\nasync function inspect(item) {\n  let body;\n  try {\n    body = await fetchStatus(item);\n  } catch {\n    return \"OFFLINE\";\n  }\n  return classify(body, limit);\n}\n\nconst jobs = input.devices.map(inspect);\nconst states = await Promise.all(jobs);\nconst count = { OK: 0, WARN: 0, OFFLINE: 0, INVALID: 0 };\nfor (const [i, state] of states.entries()) {\n  console.log(input.devices[i].id, state);\n  count[state]++;\n}\nconsole.log(\"Summary:\", Object.entries(count)\n  .map(([key, n]) => key + \"=\" + n).join(\" \"));",
+          "explanation": "入口的 map 在等待前启动全部请求，逐项捕获拒绝。工具模块只解析与校验传入文本。用 ?? 而非 || 保留零阈值。按 Promise.all 的输入位置输出，重复 ID 也不会互相覆盖。我的补充输入是阈值 0 和两个编号均为 A 的任务，第一个等待 4 次、读数为 CPU 0 内存 100 温度 -5，第二个立即返回 CPU 1 内存 0 温度 -1。预期依次 WARN、OK，汇总 1、1、0、0。将这组输入注入独立运行器后逐行比对，并检查计数和为 2。正文长度和模拟等待步数有界时，处理时间和结果空间均为 O(n)，若正文很大还要计入总字节数。真实环境需限制并发、设超时与取消，避免日志暴露设备凭据。",
+          "module": "export function classify(body, limit) {\n  let reading;\n  try {\n    reading = JSON.parse(body);\n  } catch {\n    return \"INVALID\";\n  }\n  const { cpu, memory, temperature } = reading ?? {};\n  const percent = x => Number.isFinite(x) && x >= 0 && x <= 100;\n  if (!percent(cpu) || !percent(memory) ||\n      !Number.isFinite(temperature)) return \"INVALID\";\n\n  const hot = temperature >= limit;\n  return cpu >= 80 || memory >= 80 || hot ? \"WARN\" : \"OK\";\n}"
+        },
+        "submission_id": "s_e25ba0a3dd3e4aa6b6fb6b078949ee35",
+        "submitted_at": 1798360512,
+        "tests": {
+          "items": [
+            {
+              "actual": "RK3588 WARN\nA OK\nB OFFLINE\nC INVALID\nSummary: OK=1 WARN=1 OFFLINE=1 INVALID=1",
+              "elapsed_ms": 11,
+              "error": null,
+              "expected": "RK3588 WARN\nA OK\nB OFFLINE\nC INVALID\nSummary: OK=1 WARN=1 OFFLINE=1 INVALID=1",
+              "input": {
+                "devices": [
+                  {
+                    "body": "{\"cpu\":85,\"memory\":65,\"temperature\":72}",
+                    "id": "RK3588",
+                    "online": true,
+                    "wait": 3
+                  },
+                  {
+                    "body": "{\"cpu\":31,\"memory\":50,\"temperature\":40}",
+                    "id": "A",
+                    "online": true,
+                    "wait": 0
+                  },
+                  {
+                    "body": "{",
+                    "id": "B",
+                    "online": false,
+                    "wait": 2
+                  },
+                  {
+                    "body": "{",
+                    "id": "C",
+                    "online": true,
+                    "wait": 1
+                  }
+                ],
+                "limit": null
+              },
+              "name": "混合设备",
+              "ok": true
+            },
+            {
+              "actual": "cpu WARN\nmem WARN\ntmp WARN\nok OK\nSummary: OK=1 WARN=3 OFFLINE=0 INVALID=0",
+              "elapsed_ms": 8,
+              "error": null,
+              "expected": "cpu WARN\nmem WARN\ntmp WARN\nok OK\nSummary: OK=1 WARN=3 OFFLINE=0 INVALID=0",
+              "input": {
+                "devices": [
+                  {
+                    "body": "{\"cpu\":80,\"memory\":20,\"temperature\":60}",
+                    "id": "cpu",
+                    "online": true,
+                    "wait": 1
+                  },
+                  {
+                    "body": "{\"cpu\":46,\"memory\":80,\"temperature\":55}",
+                    "id": "mem",
+                    "online": true,
+                    "wait": 2
+                  },
+                  {
+                    "body": "{\"cpu\":76,\"memory\":79,\"temperature\":70}",
+                    "id": "tmp",
+                    "online": true,
+                    "wait": 0
+                  },
+                  {
+                    "body": "{\"cpu\":79,\"memory\":79,\"temperature\":69}",
+                    "id": "ok",
+                    "online": true,
+                    "wait": 0
+                  }
+                ],
+                "limit": 70
+              },
+              "name": "全部在边界",
+              "ok": true
+            },
+            {
+              "actual": "D WARN\nD OK\nE OFFLINE\nSummary: OK=1 WARN=1 OFFLINE=1 INVALID=0",
+              "elapsed_ms": 7,
+              "error": null,
+              "expected": "D WARN\nD OK\nE OFFLINE\nSummary: OK=1 WARN=1 OFFLINE=1 INVALID=0",
+              "input": {
+                "devices": [
+                  {
+                    "body": "{\"cpu\":0,\"memory\":0,\"temperature\":0}",
+                    "id": "D",
+                    "online": true,
+                    "wait": 2
+                  },
+                  {
+                    "body": "{\"cpu\":0,\"memory\":0,\"temperature\":-1}",
+                    "id": "D",
+                    "online": true,
+                    "wait": 1
+                  },
+                  {
+                    "body": "{\"cpu\":0,\"memory\":0,\"temperature\":0}",
+                    "id": "E",
+                    "online": false,
+                    "wait": 0
+                  }
+                ],
+                "limit": 0
+              },
+              "name": "阈值为零",
+              "ok": true
+            },
+            {
+              "actual": "A INVALID\nB INVALID\nC INVALID\nD INVALID\nSummary: OK=0 WARN=0 OFFLINE=0 INVALID=4",
+              "elapsed_ms": 7,
+              "error": null,
+              "expected": "A INVALID\nB INVALID\nC INVALID\nD INVALID\nSummary: OK=0 WARN=0 OFFLINE=0 INVALID=4",
+              "input": {
+                "devices": [
+                  {
+                    "body": "{\"cpu\":\"80\",\"memory\":60,\"temperature\":70}",
+                    "id": "A",
+                    "online": true,
+                    "wait": 1
+                  },
+                  {
+                    "body": "null",
+                    "id": "B",
+                    "online": true,
+                    "wait": 0
+                  },
+                  {
+                    "body": "{}",
+                    "id": "C",
+                    "online": true,
+                    "wait": 2
+                  },
+                  {
+                    "body": "{\"cpu\":0,\"memory\":101,\"temperature\":75}",
+                    "id": "D",
+                    "online": true,
+                    "wait": 2
+                  }
+                ]
+              },
+              "name": "字段类型错误",
+              "ok": true
+            },
+            {
+              "actual": "z OK\nA INVALID\nx WARN\ny WARN\nSummary: OK=1 WARN=2 OFFLINE=0 INVALID=1",
+              "elapsed_ms": 8,
+              "error": null,
+              "expected": "z OK\nA INVALID\nx WARN\ny WARN\nSummary: OK=1 WARN=2 OFFLINE=0 INVALID=1",
+              "input": {
+                "devices": [
+                  {
+                    "body": "{\"cpu\":0,\"memory\":0,\"temperature\":85}",
+                    "id": "z",
+                    "online": true,
+                    "wait": 3
+                  },
+                  {
+                    "body": "{\"cpu\":-1,\"memory\":60,\"temperature\":22}",
+                    "id": "A",
+                    "online": true,
+                    "wait": 1
+                  },
+                  {
+                    "body": "{\"cpu\":100,\"memory\":0,\"temperature\":1}",
+                    "id": "x",
+                    "online": true,
+                    "wait": 2
+                  },
+                  {
+                    "body": "{\"cpu\":1,\"memory\":1,\"temperature\":105}",
+                    "id": "y",
+                    "online": true,
+                    "wait": 0
+                  }
+                ],
+                "limit": 105
+              },
+              "name": "高温阈值覆盖",
+              "ok": true
+            },
+            {
+              "actual": "Summary: OK=0 WARN=0 OFFLINE=0 INVALID=0",
+              "elapsed_ms": 4,
+              "error": null,
+              "expected": "Summary: OK=0 WARN=0 OFFLINE=0 INVALID=0",
+              "input": {
+                "devices": []
+              },
+              "name": "空清单",
+              "ok": true
+            },
+            {
+              "actual": "x WARN\ny OFFLINE\nz OK\nSummary: OK=1 WARN=1 OFFLINE=1 INVALID=0",
+              "elapsed_ms": 6,
+              "error": null,
+              "expected": "x WARN\ny OFFLINE\nz OK\nSummary: OK=1 WARN=1 OFFLINE=1 INVALID=0",
+              "input": {
+                "devices": [
+                  {
+                    "body": "{\"cpu\":0,\"memory\":0,\"temperature\":70}",
+                    "id": "x",
+                    "online": true,
+                    "wait": 1
+                  },
+                  {
+                    "body": "{\"cpu\":11,\"memory\":23,\"temperature\":95}",
+                    "id": "y",
+                    "online": false,
+                    "wait": 2
+                  },
+                  {
+                    "body": "{\"cpu\":0,\"memory\":0,\"temperature\":0}",
+                    "id": "z",
+                    "online": true,
+                    "wait": 3
+                  }
+                ]
+              },
+              "name": "缺省温度和离线",
+              "ok": true
+            },
+            {
+              "actual": "u INVALID\nv WARN\nw INVALID\nn INVALID\nSummary: OK=0 WARN=1 OFFLINE=0 INVALID=3",
+              "elapsed_ms": 7,
+              "error": null,
+              "expected": "u INVALID\nv WARN\nw INVALID\nn INVALID\nSummary: OK=0 WARN=1 OFFLINE=0 INVALID=3",
+              "input": {
+                "devices": [
+                  {
+                    "body": "{\"cpu\":52,\"memory\":30}",
+                    "id": "u",
+                    "online": true,
+                    "wait": 0
+                  },
+                  {
+                    "body": "{\"cpu\":99,\"memory\":99,\"temperature\":90}",
+                    "id": "v",
+                    "online": true,
+                    "wait": 0
+                  },
+                  {
+                    "body": "{\"cpu\":2,\"memory\":-1,\"temperature\":71}",
+                    "id": "w",
+                    "online": true,
+                    "wait": 0
+                  },
+                  {
+                    "body": "{\"cpu\":1,\"memory\":15,\"temperature\":null}",
+                    "id": "n",
+                    "online": true,
+                    "wait": 0
+                  }
+                ],
+                "limit": 80
+              },
+              "name": "字段缺失和异常累计",
+              "ok": true
+            }
+          ],
+          "passed": 8,
+          "total": 8
+        },
+        "version": 1
+      },
+      "replay": {
+        "id": "s_740ef78a27e240839f27b6dca5311e0f",
+        "assessment": "a_f3864a8e6bc04562870dd4a8a60c41fc",
+        "verdict": "pass"
+      }
+    }
+  ]
+}

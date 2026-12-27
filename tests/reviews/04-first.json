@@ -1,0 +1,25 @@
+{
+  "score": 100,
+  "passed": 6,
+  "verdict": "revise",
+  "evidence": [
+    {
+      "criterion": "R1",
+      "observation": "六组结果都正确。零值当作成功，单项失败没有阻断后续设备。"
+    },
+    {
+      "criterion": "R2",
+      "observation": "说明中把 async 和并发等同了。async 表明函数返回 Promise，调用方仍然可以选择每次等待一项。"
+    },
+    {
+      "criterion": "R3",
+      "observation": "未达到并发要求。入口循环在第一个 await poll(d) 处暂停。给慢 A、快 B 的实验副本加日志得到 start A → end A → start B，证明 B 要等 A 完成才能启动。"
+    }
+  ],
+  "suggestion": "保留 poll 函数。把启动请求、等待结果和打印报告拆开。检查慢 A 结束之前有没有启动快 B，并解释如何保留拒绝原因。",
+  "practice": {
+    "title": "完成顺序与报告顺序",
+    "prompt": "令 A 等 4 个微任务，B 等 0 个，C 离线。用开始和结束日志验证 B 能先完成。交付时去掉诊断日志，报告仍应按 A、B、C 打印。",
+    "hint": "第一次遍历只创建 Promise，第二次遍历处理按输入顺序汇总的结果。"
+  }
+}

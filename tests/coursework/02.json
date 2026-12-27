@@ -1,0 +1,6 @@
+{
+  "answers": "BCADBCABDC",
+  "note": "过滤缺失值不能把零度丢掉，平均值最后才格式化。",
+  "code": "const { devices, limit } = input;\nfunction isValid(row) {\n  return row.online === true && Number.isFinite(row.temp);\n}\n\nconst valid = devices.filter(isValid);\nconst hotIds = valid.filter(d => d.temp >= limit)\n  .map(d => d.id);\nconst total = valid.reduce((sum, d) => sum + d.temp, 0);\nconst avg = valid.length ? (total / valid.length).toFixed(1) : \"N/A\";\n\nconsole.log(\"Valid:\", valid.length);\nconsole.log(\"Hot:\", hotIds.length ? hotIds.join(\",\") : \"NONE\");\nconsole.log(\"Average:\", avg);",
+  "explanation": "[0, -2, 5] 中的 0 经 filter(Boolean) 会被排除，这会让平均值偏高。先用 filter 选在线且为有限数字的设备，二次筛选达到阈值的项，用 map 投影到 id 并保持顺序。reduce 从 0 累加全部有效温度，数组为空时输出 N/A，不参与除法或 toFixed。"
+}

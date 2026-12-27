@@ -1,0 +1,6 @@
+{
+  "answers": "CADBCABDAC",
+  "note": "Map 的每个键存一个独立闭包。处于告警状态时 65 不能解除。",
+  "code": "function makeWatcher() {\n  let hot = false;\n  return temp => {\n    if (!hot && temp >= 70) {\n      hot = true;\n      return \"HOT\";\n    }\n    if (hot && temp < 65) {\n      hot = false;\n      return \"OK\";\n    }\n    return null;\n  };\n}\n\nconst watchers = new Map();\nlet active = 0;\nfor (const { id, temp } of input.events) {\n  if (!watchers.has(id)) watchers.set(id, makeWatcher());\n  const change = watchers.get(id)(temp);\n  if (!change) continue;\n  active += change === \"HOT\" ? 1 : -1;\n  console.log(id, change);\n}\nconsole.log(\"Active:\", active);",
+  "explanation": "每次 makeWatcher() 创建新的 hot 绑定，Map 按设备保存返回的函数。A=71、B=72、A=65 之后，A 和 B 都应处于告警。共享一个 hot 会吞掉 B 的开启事件。若用类，保留 watcher.update(temp) 的方法调用，或先对回调使用 watcher.update.bind(watcher)，确保 this 指向对应实例。"
+}

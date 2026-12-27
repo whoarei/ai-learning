@@ -1,0 +1,20 @@
+{
+  "score": 100,
+  "passed": 6,
+  "verdict": "pass",
+  "evidence": [
+    {
+      "criterion": "R1",
+      "observation": "所有用例通过。排除非数字对象，trim 后剔除空串，有限数字和合法零值均能保留。"
+    },
+    {
+      "criterion": "R2",
+      "observation": "入口采用具名导入，normalize 负责转换并用 null 表示无效，classify 只判断级别。两个模块的职责清楚。"
+    },
+    {
+      "criterion": "R3",
+      "observation": "额外验证了所提的 [' 0 ', false, 制表符]，输出依次为 HOT 0、INVALID -、INVALID -，符合说明。"
+    }
+  ],
+  "suggestion": "通过。若协议以后只接受十进制字符串，可以在 Number 转换前再判断格式，目前实现遵守了本题的转换约定。"
+}

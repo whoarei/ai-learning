@@ -1,0 +1,9 @@
+# Match .editorconfig, including when core.autocrlf is enabled on Windows.
+* text=auto eol=lf
+
+*.ico binary
+*.png binary
+
+# Preserve the offline HTML exports byte-for-byte. Edit the Markdown sources.
+/架构设计.html -text !eol -diff
+/docs/验收报告.html -text !eol -diff

@@ -1,0 +1,9 @@
+node_modules/
+artifacts/
+artifacts-test/
+target/
+dist/
+src-tauri/gen/
+courses/
+test-results/
+package-lock.json

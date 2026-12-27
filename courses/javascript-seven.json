@@ -1,0 +1,2073 @@
+{
+  "schema_version": 1,
+  "title": "JavaScript 工程入门",
+  "goal": "用七天时间，从读懂一条设备告警，到独立实现一个可测试的设备巡检工具。面向有 C/C++ 基础的开发者。",
+  "lessons": [
+    {
+      "title": "基础语法与设备告警",
+      "content": {
+        "minutes": 85,
+        "summary": "一台 RK3588 上报了温度和负载。今天要读懂这份数据，找出该告警的指标，并保留容易被忽略的 0 毫秒配置。",
+        "goals": [
+          "区分变量绑定和对象属性，能判断值的实际类型",
+          "解释严格相等、隐式转换、可选链和空值合并",
+          "独立写出一段检查设备状态的脚本"
+        ],
+        "sections": [
+          {
+            "title": "从一条设备记录开始",
+            "body": "在 C++ 中，给一个整数变量赋字符串通常会在编译时暴露问题。JavaScript 把类型附在值上，`let` 声明的变量可以先指向数字，再指向字符串。先运行右侧示例，观察两次 `typeof`。\n\n日常优先用 `const` 固定绑定。对象内的属性仍然可以修改。需要重新赋值时用 `let`。两者都遵守块作用域，离开花括号就访问不到内部声明。老代码中的 `var` 以函数为主要作用域，读代码时要区分。\n\n本课代码由内置 JavaScript 引擎执行。浏览器的 DOM 和 Node.js 的文件接口都属于运行环境，基础语法不依赖这些接口。",
+            "example": "let reading = 72;\nconsole.log(reading, typeof reading);\nreading = \"72\";\nconsole.log(reading, typeof reading);\n\nconst board = { temperature: 68 };\nboard.temperature = 72;\nconsole.log(board);",
+            "experiment": "在末尾加上 board = {}，观察错误。再把这行删掉，试着新增 board.name 属性。"
+          },
+          {
+            "title": "检查输入类型",
+            "body": "日志中的 `72` 和 `\"72\"` 看起来相近，参与运算时结果不同。普通整数和小数都用 `number`。原始类型还包括 `string`、`boolean`、`undefined`、`null`、`bigint`、`symbol`。数组和普通记录属于对象。\n\n读取缺失属性得到 `undefined`。接口也可能用 `null` 表示主动留空。`typeof null` 的结果是历史遗留的 `\"object\"`，检查空值时应直接比较。数组请用 `Array.isArray` 检查。\n\n`number` 能精确表示的安全整数范围有上限。处理 64 位设备编号时，保留字符串，或选择 `BigInt` 并使用同类型的操作数。",
+            "example": "const status = { name: \"edge-01\", alias: null };\nconsole.log(status.version, typeof status.alias);\nconsole.log(status.alias === null);\nconsole.log(Array.isArray([1, 2]));\nconsole.log(Number.isSafeInteger(9007199254740992));\nconsole.log(9007199254740993n + 1n);",
+            "experiment": "给 status 增加 version: 0。比较它和缺失属性的输出。"
+          },
+          {
+            "title": "看清转换发生在哪里",
+            "body": "`+` 遇到字符串可能拼接文本。把串口来的十进制读数用 `Number` 转成数字，再用 `Number.isFinite` 判断结果。转换之前还要处理空字符串，`Number(\"\")` 会得到 0。\n\n`==` 在比较时可能转换类型，`===` 保留类型差异。工程代码通常选 `===` 和 `!==`。`Boolean(\"false\")` 是真，因为这是非空字符串。要解析开关文本，可显式检查 `raw === \"true\"`。\n\n模板字符串允许把计算结果放进文本，适合生成每行固定格式的告警日志。",
+            "example": "const raw = \"72\";\nconsole.log(raw + 1, Number(raw) + 1);\nconsole.log(0 == false, 0 === false);\nconsole.log(Boolean(\"false\"), Number(\"bad\"));\nconsole.log(`温度为 ${Number(raw)} °C`);",
+            "experiment": "把 raw 换成空串、\"007\" 和 \"72°C\"。分别预测 Number(raw) 的值。"
+          },
+          {
+            "title": "保留合法的零值",
+            "body": "`&&` 和 `||` 会短路并返回某个操作数。`0`、空字符串、`false`、`NaN`、`null` 和 `undefined` 等都会被当作假值。空数组与空对象却是真值。\n\n配置字段允许为 0 时，用 `??` 只替换 `null` 和 `undefined`。嵌套结构缺失时，可以先用 `?.` 访问，再用 `??` 提供默认值。注意 `?.` 不会让一个从未声明的变量变成合法变量。",
+            "example": "const cfg = { network: { delay: 0 } };\nconsole.log(cfg.network.delay || 500);\nconsole.log(cfg.network.delay ?? 500);\nconsole.log(cfg.sensor?.offset ?? -1);",
+            "experiment": "分别把 delay 改为 null、false、空字符串和 20。哪几次两个运算符给出了不同的结果？"
+          },
+          {
+            "title": "独立检查每一项",
+            "body": "多个告警可以同时出现，应写多个独立的 `if`。如果把互不排斥的条件写成 `else if`，遇到第一个真值就会跳过后面的检查。达到阈值包含等于边界，用 `>=`。\n\n在数组上用 `for...of` 取得每个值。`for...in` 枚举可枚举的字符串属性名，可能包含继承属性。遍历记录自身的键值对可以改用 `Object.entries`。最终状态只取两种值时，条件运算符足够清晰。",
+            "example": "const temperatures = [69, 70, 72];\nlet warnings = 0;\nfor (const t of temperatures) {\n  if (t >= 70) {\n    console.log(\"HOT\", t);\n    warnings += 1;\n  }\n}\nconsole.log(warnings > 0 ? \"WARNING\" : \"NORMAL\");",
+            "experiment": "把 >= 改成 >，数一下漏掉了几条。再把数组清空，检查状态。"
+          },
+          {
+            "title": "读懂设备寄存器",
+            "body": "C/C++ 开发中常用的位掩码在 JavaScript 中也很方便。对普通 `number` 做位运算时使用 32 位整数，移位量只取低 5 位，`1 << 32` 因此等于 1。需要更宽的范围时可以用 `1n << 32n`。\n\n开始作业前，先关掉运行结果，独立预测十道题的输出。目标是能说清理由，尤其是“缺失”和“数值为零”之间的差别。",
+            "example": "const ONLINE = 1 << 0;\nconst BUSY = 1 << 2;\nlet flags = ONLINE | BUSY;\nconsole.log(flags, (flags & BUSY) !== 0);\nconsole.log(1 << 31, 1 << 32);\nconsole.log(String(1n << 32n));",
+            "experiment": "用 flags &= ~BUSY 清除忙标记，再判断设备是否在线。"
+          }
+        ],
+        "quiz": [
+          {
+            "prompt": "let a = 10; a = \"20\"; console.log(typeof a);",
+            "choices": [
+              "number",
+              "string",
+              "编译错误",
+              "运行错误"
+            ],
+            "answer": 1,
+            "why": "a 当前绑定的值是字符串，typeof 读取当前值的类型。"
+          },
+          {
+            "prompt": "const obj = { x: 1 }; obj.x = 2; console.log(obj.x);",
+            "choices": [
+              "1",
+              "2",
+              "undefined",
+              "TypeError"
+            ],
+            "answer": 1,
+            "why": "const 限制重新赋值，现有对象的可写属性仍可改变。"
+          },
+          {
+            "prompt": "console.log(10 + \"20\");",
+            "choices": [
+              "30（数字）",
+              "1020（数字）",
+              "\"1020\"（字符串）",
+              "TypeError"
+            ],
+            "answer": 2,
+            "why": "其中一个操作数是字符串，+ 会拼接文本。"
+          },
+          {
+            "prompt": "console.log(0 === false);",
+            "choices": [
+              "true",
+              "false",
+              "undefined",
+              "TypeError"
+            ],
+            "answer": 1,
+            "why": "严格比较中 number 和 boolean 的类型不同。"
+          },
+          {
+            "prompt": "console.log(typeof null);",
+            "choices": [
+              "null",
+              "undefined",
+              "object",
+              "boolean"
+            ],
+            "answer": 2,
+            "why": "typeof null 返回 \"object\"。检查 null 时请直接使用 === null。"
+          },
+          {
+            "prompt": "console.log(Boolean(\"false\"));",
+            "choices": [
+              "true",
+              "false",
+              "NaN",
+              "TypeError"
+            ],
+            "answer": 0,
+            "why": "非空字符串会转成 true，与它的文字含义无关。"
+          },
+          {
+            "prompt": "const delay = 0; console.log(delay ?? 500);",
+            "choices": [
+              "0",
+              "500",
+              "null",
+              "undefined"
+            ],
+            "answer": 0,
+            "why": "?? 只在 null 和 undefined 时采用右侧默认值。"
+          },
+          {
+            "prompt": "const device = {}; console.log(device.info?.version);",
+            "choices": [
+              "null",
+              "undefined",
+              "空字符串",
+              "TypeError"
+            ],
+            "answer": 1,
+            "why": "info 缺失时可选链直接得到 undefined。"
+          },
+          {
+            "prompt": "if (true) { let x = 10; } console.log(x);",
+            "choices": [
+              "10",
+              "0",
+              "undefined",
+              "ReferenceError"
+            ],
+            "answer": 3,
+            "why": "x 是块内绑定。出了块就无法访问它。"
+          },
+          {
+            "prompt": "console.log(1 << 32);",
+            "choices": [
+              "4294967296",
+              "0",
+              "1",
+              "-2147483648"
+            ],
+            "answer": 2,
+            "why": "普通数字按 32 位移位，32 的低 5 位是 0。"
+          }
+        ],
+        "pass_score": 80,
+        "assignment": {
+          "filename": "device.js",
+          "brief": "运行环境已经提供 `device` 对象。先打印设备名、CPU、内存、温度和延时。延时未设置时为 500 ms，允许 0 ms。\n\n按下面的顺序进行四次独立检查，每次满足条件就输出一行并累加告警数。\n\n- CPU 达到 80% 时输出 `Warning: CPU usage too high`\n- 内存达到 80% 时输出 `Warning: Memory usage too high`\n- 温度达到 70°C 时输出 `Warning: Temperature too high`\n- 不在线时输出 `Warning: Device offline`\n\n最后输出 `Total warnings: 数量` 和 `Device status: WARNING` 或 `Device status: NORMAL`。对照样例的大小写和空格，空行不影响判定。只需变量、运算符和条件语句。",
+          "starter": "// device 已由每组测试提供，不要重新声明\nconsole.log(\"Device:\", device.name);\nconsole.log(\"CPU:\", device.cpu + \"%\");\nconsole.log(\"Memory:\", device.memory + \"%\");\nconsole.log(\"Temperature:\", device.temperature + \"°C\");\n// TODO 输出 Delay，并按顺序检查四种告警\nlet count = 0;\n\nconsole.log(\"Total warnings:\", count);\n// TODO 输出最终状态\n",
+          "explain": "为什么 delay 为 0 时应该保留？比较 ?? 和 || 的转换行为，再说明为什么用了独立的 if。",
+          "rubric": [
+            "四种告警的阈值、顺序、计数和最终状态正确",
+            "能解释类型转换、短路、空值和合法的 0",
+            "逻辑能同时处理多项告警，未硬编码样例输出"
+          ],
+          "cases": [
+            {
+              "name": "RK3588 双告警",
+              "input": {
+                "name": "RK3588",
+                "cpu": 85,
+                "memory": 65,
+                "temperature": 72,
+                "online": true,
+                "delay": 0
+              },
+              "expected": "Device: RK3588\nCPU: 85%\nMemory: 65%\nTemperature: 72°C\nDelay: 0ms\nWarning: CPU usage too high\nWarning: Temperature too high\nTotal warnings: 2\nDevice status: WARNING"
+            },
+            {
+              "name": "恰好达到三个阈值",
+              "input": {
+                "name": "Edge-2",
+                "cpu": 80,
+                "memory": 80,
+                "temperature": 70,
+                "online": true
+              },
+              "expected": "Device: Edge-2\nCPU: 80%\nMemory: 80%\nTemperature: 70°C\nDelay: 500ms\nWarning: CPU usage too high\nWarning: Memory usage too high\nWarning: Temperature too high\nTotal warnings: 3\nDevice status: WARNING"
+            },
+            {
+              "name": "全部正常",
+              "input": {
+                "name": "Lab",
+                "cpu": 79,
+                "memory": 79,
+                "temperature": 69,
+                "online": true,
+                "delay": 25
+              },
+              "expected": "Device: Lab\nCPU: 79%\nMemory: 79%\nTemperature: 69°C\nDelay: 25ms\nTotal warnings: 0\nDevice status: NORMAL"
+            },
+            {
+              "name": "只有离线",
+              "input": {
+                "name": "Sensor",
+                "cpu": 35,
+                "memory": 65,
+                "temperature": 41,
+                "online": false,
+                "delay": null
+              },
+              "expected": "Device: Sensor\nCPU: 35%\nMemory: 65%\nTemperature: 41°C\nDelay: 500ms\nWarning: Device offline\nTotal warnings: 1\nDevice status: WARNING"
+            },
+            {
+              "name": "负载过高且离线",
+              "input": {
+                "name": "RK3588",
+                "cpu": 85,
+                "memory": 90,
+                "temperature": 72,
+                "online": false,
+                "delay": 10
+              },
+              "expected": "Device: RK3588\nCPU: 85%\nMemory: 90%\nTemperature: 72°C\nDelay: 10ms\nWarning: CPU usage too high\nWarning: Memory usage too high\nWarning: Temperature too high\nWarning: Device offline\nTotal warnings: 4\nDevice status: WARNING"
+            },
+            {
+              "name": "只触发内存告警",
+              "input": {
+                "name": "RK3588",
+                "cpu": 15,
+                "memory": 98,
+                "temperature": 25,
+                "online": true,
+                "delay": 0
+              },
+              "expected": "Device: RK3588\nCPU: 15%\nMemory: 98%\nTemperature: 25°C\nDelay: 0ms\nWarning: Memory usage too high\nTotal warnings: 1\nDevice status: WARNING"
+            }
+          ],
+          "module": ""
+        }
+      }
+    },
+    {
+      "title": "函数、数组与对象",
+      "content": {
+        "minutes": 90,
+        "summary": "昨天只检查一台设备。现在给你一批采样记录，目标是找出在线的高温设备，并计算有效样本的平均温度。",
+        "goals": [
+          "用普通函数和箭头函数表达可复用的判断",
+          "用解构、可选链和展开语法处理对象",
+          "会筛选、转换、归约数组，并明确空数组的行为"
+        ],
+        "sections": [
+          {
+            "title": "让函数描述判断",
+            "body": "把“是否过热”写成函数，调用者只关心判定结果。参数没有类型声明，输入是否合法要靠判断或调用约定。`return` 把结果交给调用者，走到函数末尾却没有返回值时得到 `undefined`。\n\n`function` 声明适合命名一段业务逻辑。箭头函数可以紧凑地表达转换。只有一个表达式时可以隐式返回，加了花括号就要显式 `return`。默认参数只在缺省或传入 `undefined` 时生效，传入 `null` 不会启用默认值。",
+            "example": "function tooHot(temp, limit = 70) {\n  return temp >= limit;\n}\nconst label = t => tooHot(t) ? \"HOT\" : \"OK\";\nconsole.log(label(69), label(70));\nconsole.log(tooHot(1, undefined), tooHot(1, null));",
+            "experiment": "把 label 改写成带花括号的箭头函数。试着漏掉 return，看调用方收到什么。"
+          },
+          {
+            "title": "对象和数组的解构",
+            "body": "设备对象把相关数据放在一起。`const { id, temp } = sensor` 是按属性名取值，`const [first, second] = list` 则按位置取值。属性名与变量重名时，可用冒号给局部变量起别名。\n\n给参数直接解构能让依赖更清楚，但数据可能是空值时，应先检查对象。`settings?.fan?.speed ?? 0` 可以处理字段缺失。展开语法适合构造新对象，后写入的同名属性会覆盖前面的值。",
+            "example": "const d = { id: \"A\", temp: 71, net: { up: true } };\nconst { id: name, temp, zone = \"north\" } = d;\nconst corrected = { ...d, temp: temp - 2 };\nconsole.log(name, zone, corrected.temp, d.temp);\nconsole.log(corrected.net === d.net);",
+            "experiment": "把 corrected.net.up 改为 false，再打印 d.net.up。怎样才能连 net 一起复制？"
+          },
+          {
+            "title": "筛选和转换",
+            "body": "JavaScript 中函数可以作为参数。`filter` 把每个元素传给判断函数，只保留结果为真值的元素。`map` 逐个计算新值，新数组与原数组等长。两者都返回新数组，但数组里的对象仍可能共享。\n\n当设备离线或数据缺失时，先筛选再计算。`Number.isFinite` 只接受有限的数字，能排除字符串、缺失值和 `NaN`，还会保留真实的 0。避免用 `filter(Boolean)` 清理温度，0 °C 也是有效采样。",
+            "example": "const samples = [0, 25, null, \"72\", 70, NaN];\nconst valid = samples.filter(Number.isFinite);\nconsole.log(valid);\nconsole.log(valid.map(t => t * 1.8 + 32));\nconsole.log(samples.length);",
+            "experiment": "把筛选条件改成 Boolean，对比 0 和字符串 72 的去留。"
+          },
+          {
+            "title": "查找和短路",
+            "body": "只找第一台故障设备时使用 `find`，它在第一次命中时就返回该元素，未命中返回 `undefined`。只问“有没有”可以使用 `some`。要验证每项都满足条件则用 `every`。\n\n空数组没有反例，所以 `[].every(fn)` 为真。业务语义上“本批全部正常”有时还要求至少一条记录，需要单独检查长度。`forEach` 常用于执行打印等副作用，它不会返回转换后的数组。",
+            "example": "const devices = [{id:\"A\", up:false}, {id:\"B\", up:true}];\nconst first = devices.find(d => d.up);\nconsole.log(first?.id ?? \"NONE\");\nconsole.log(devices.some(d => !d.up));\nconsole.log([].every(d => d.up));",
+            "experiment": "把 devices 改为空数组，思考报告上应显示“健康”还是“无数据”。"
+          },
+          {
+            "title": "统计时先处理空集合",
+            "body": "`reduce` 把累积值和当前元素交给回调，回调的返回值会成为下一次的累积值。求和传入初始值 0，这样即使没有一个元素也有明确定义。平均值仍需单独判断分母。\n\n`toFixed(1)` 返回保留一位小数的字符串，适合放在最后的展示步骤。先算再格式化可以避免字符串被继续拼接。`join(\",\")` 能把名字按原先顺序连接，空数组会产生空串。",
+            "example": "const temps = [68, 72, 76];\nconst sum = temps.reduce((total, t) => total + t, 0);\nconst avg = temps.length ? (sum / temps.length).toFixed(1) : \"N/A\";\nconsole.log(\"avg\", avg, typeof avg);\nconsole.log(temps.filter(t => t >= 70).join(\",\"));",
+            "experiment": "把 temps 换成 []，再尝试去掉 reduce 的初始值。记录异常发生在哪一行。"
+          }
+        ],
+        "quiz": [
+          {
+            "prompt": "const f = x => { x * 2 }; f(3) 返回什么？",
+            "choices": [
+              "6",
+              "undefined",
+              "NaN",
+              "3"
+            ],
+            "answer": 1,
+            "why": "带语句块的箭头函数需要 return。"
+          },
+          {
+            "prompt": "function g(n=7){return n}; g(null) 返回什么？",
+            "choices": [
+              "7",
+              "0",
+              "null",
+              "undefined"
+            ],
+            "answer": 2,
+            "why": "显式 null 不触发默认参数。"
+          },
+          {
+            "prompt": "要保留符合条件的元素并返回新数组，用哪个方法？",
+            "choices": [
+              "filter",
+              "map",
+              "find",
+              "forEach"
+            ],
+            "answer": 0,
+            "why": "filter 保留满足条件的元素并保持原顺序。"
+          },
+          {
+            "prompt": "const {temp: t = 5} = {temp: 0}; t 的值是多少？",
+            "choices": [
+              "5",
+              "undefined",
+              "null",
+              "0"
+            ],
+            "answer": 3,
+            "why": "别名为 t，存在的数字 0 不会触发解构默认值。"
+          },
+          {
+            "prompt": "[0,\"12\",3,null].filter(Number.isFinite) 得到什么？",
+            "choices": [
+              "[\"12\",3]",
+              "[0,3]",
+              "[3]",
+              "[0,12,3,0]"
+            ],
+            "answer": 1,
+            "why": "Number.isFinite 不会先把非数字转换为数字。"
+          },
+          {
+            "prompt": "[1,2].find(x=>x>8) 的结果？",
+            "choices": [
+              "null",
+              "[]",
+              "undefined",
+              "false"
+            ],
+            "answer": 2,
+            "why": "find 找不到时返回 undefined。"
+          },
+          {
+            "prompt": "[].reduce((a,b)=>a+b,0) 的结果？",
+            "choices": [
+              "0",
+              "undefined",
+              "NaN",
+              "TypeError"
+            ],
+            "answer": 0,
+            "why": "空数组直接返回初始值。"
+          },
+          {
+            "prompt": "[].every(Boolean) 返回什么？",
+            "choices": [
+              "false",
+              "true",
+              "undefined",
+              "异常"
+            ],
+            "answer": 1,
+            "why": "空集合不存在使条件为假的元素。"
+          },
+          {
+            "prompt": "const a={n:{x:1}}; const b={...a}; b.n.x=9; a.n.x 是多少？",
+            "choices": [
+              "1",
+              "undefined",
+              "0",
+              "9"
+            ],
+            "answer": 3,
+            "why": "展开复制第一层，嵌套的 n 仍指向同一对象。"
+          },
+          {
+            "prompt": "[10,20].map((v,i)=>v+i).join('-') 的结果？",
+            "choices": [
+              "\"10-20\"",
+              "\"11-22\"",
+              "\"10-21\"",
+              "\"0-1\""
+            ],
+            "answer": 2,
+            "why": "map 的第二个参数从索引 0 开始。join 使用连字符拼接。"
+          }
+        ],
+        "pass_score": 80,
+        "assignment": {
+          "filename": "sensors.js",
+          "brief": "`input` 是包含 `devices` 数组和 `limit` 的对象。每条记录的 `id` 是唯一字符串。只统计 `online === true` 且 `temp` 是有限数字的记录。不要把字符串温度转成数字。\n\n写一个独立判断函数，依次输出三行。\n\n1. `Valid: 数量`\n2. `Hot: 名单`。温度达到 limit 的有效设备按输入顺序用英文逗号连接，没有则输出 `NONE`。\n3. `Average: 数值`。对全部有效设备取平均，保留一位小数。无有效记录时输出 `N/A`。\n\n不要改动原数组。特别检查零度读数、零阈值和空集合。",
+          "starter": "const { devices, limit } = input;\n\nfunction isValid(d) {\n  // TODO 检查在线状态及数值类型\n}\n\nconst valid = devices.filter(isValid);\nconsole.log(\"Valid:\", valid.length);\n// TODO 生成名单并统计平均温度\n",
+          "explain": "举出一条会被 filter(Boolean) 误删的读数。解释 filter、map 与 reduce 在你的程序中各自负责什么，以及如何处理空集合。",
+          "rubric": [
+            "筛选严格保留有效温度与在线状态，顺序和阈值正确",
+            "解释高阶函数的职责以及 0 和空数组的边界",
+            "把判断与格式化分开，平均值仅在输出时格式化"
+          ],
+          "cases": [
+            {
+              "name": "两台有效设备",
+              "input": {
+                "limit": 70,
+                "devices": [
+                  {
+                    "id": "A",
+                    "online": true,
+                    "temp": 69
+                  },
+                  {
+                    "id": "B",
+                    "online": true,
+                    "temp": 72
+                  },
+                  {
+                    "id": "C",
+                    "online": false,
+                    "temp": 90
+                  }
+                ]
+              },
+              "expected": "Valid: 2\nHot: B\nAverage: 70.5"
+            },
+            {
+              "name": "无记录",
+              "input": {
+                "limit": 70,
+                "devices": []
+              },
+              "expected": "Valid: 0\nHot: NONE\nAverage: N/A"
+            },
+            {
+              "name": "零阈值与负温",
+              "input": {
+                "limit": 0,
+                "devices": [
+                  {
+                    "id": "C",
+                    "online": true,
+                    "temp": 0
+                  },
+                  {
+                    "id": "A",
+                    "online": true,
+                    "temp": -2
+                  },
+                  {
+                    "id": "Z",
+                    "online": true,
+                    "temp": 5
+                  }
+                ]
+              },
+              "expected": "Valid: 3\nHot: C,Z\nAverage: 1.0"
+            },
+            {
+              "name": "损坏的样本",
+              "input": {
+                "limit": 50,
+                "devices": [
+                  {
+                    "id": "A",
+                    "online": 1,
+                    "temp": 55
+                  },
+                  {
+                    "id": "B",
+                    "online": true,
+                    "temp": "72"
+                  },
+                  {
+                    "id": "C",
+                    "online": true,
+                    "temp": null
+                  },
+                  {
+                    "id": "D",
+                    "online": true
+                  }
+                ]
+              },
+              "expected": "Valid: 0\nHot: NONE\nAverage: N/A"
+            },
+            {
+              "name": "边界和顺序",
+              "input": {
+                "limit": 50,
+                "devices": [
+                  {
+                    "id": "Z",
+                    "online": true,
+                    "temp": 50
+                  },
+                  {
+                    "id": "F",
+                    "online": true,
+                    "temp": 55
+                  },
+                  {
+                    "id": "A",
+                    "online": true,
+                    "temp": 50
+                  }
+                ]
+              },
+              "expected": "Valid: 3\nHot: Z,F,A\nAverage: 51.7"
+            },
+            {
+              "name": "全部低温",
+              "input": {
+                "limit": 45,
+                "devices": [
+                  {
+                    "id": "x",
+                    "online": true,
+                    "temp": 31
+                  },
+                  {
+                    "id": "y",
+                    "online": false,
+                    "temp": 65
+                  }
+                ]
+              },
+              "expected": "Valid: 1\nHot: NONE\nAverage: 31.0"
+            }
+          ],
+          "module": ""
+        }
+      }
+    },
+    {
+      "title": "闭包、this 与原型",
+      "content": {
+        "minutes": 95,
+        "summary": "同一个温度在不同设备上可能触发不同告警。做一个能记住上一次状态的监视器，让一条持续的高温告警只上报一次。",
+        "goals": [
+          "解释词法作用域与闭包保存的状态",
+          "按调用方式判断 this，区分箭头函数和方法",
+          "用类或工厂函数为多台设备维护独立状态"
+        ],
+        "sections": [
+          {
+            "title": "函数能记住哪些变量",
+            "body": "JavaScript 根据函数定义的位置确定它能读到的外层绑定，这叫词法作用域。外层函数返回后，只要返回的函数还需要某个绑定，这个绑定就能继续存在。\n\n把它和 C++ 的 lambda 比较，最有用的问题是“两个调用者是否共享同一份可变状态”。闭包可以读写外层的同一个绑定。调用工厂函数两次会分别执行两次初始化。",
+            "example": "function makeCounter(step) {\n  let n = 0;\n  return () => {\n    n += step;\n    return n;\n  };\n}\nconst a = makeCounter(2);\nconst b = makeCounter(2);\nconsole.log(a(), a(), b(), a());",
+            "experiment": "把 b 的创建表达式改成 const b = a，先预测四个数的变化。"
+          },
+          {
+            "title": "循环中的绑定",
+            "body": "用回调注册设备任务时，回调往往比循环更晚执行。`for (let i...)` 的各次迭代有各自的 i 绑定，而使用 `var` 的循环让回调共享同一个变量。数组里存的是稍后才会调用的函数。\n\n要避免靠猜测变量寿命编程，可以用 `map` 把每条记录变成一个函数，使需要保留的信息在参数列表中一目了然。多余的闭包也可能长期持有大对象，移除不用的监听器有助于释放它们。",
+            "example": "const read = [];\nfor (let i = 0; i < 3; i++) {\n  read.push(() => i);\n}\nconsole.log(read.map(fn => fn()));",
+            "experiment": "只把 let 改成 var。比较 [0,1,2] 和 [3,3,3] 是怎样形成的。"
+          },
+          {
+            "title": "方法调用里的 this",
+            "body": "普通函数作为 `sensor.read()` 调用时，点号左边的 sensor 是接收者。把方法取出后单独调用会丢失这个接收者。本课按 ES 模块执行，使用严格模式，普通独立调用的 `this` 为 `undefined`。\n\n`bind` 返回绑定了接收者的新函数，适合传给其他接口。箭头函数沿用定义处的 `this`，因此放在方法内部作为回调很合适。给对象直接写一个依赖 this 的箭头函数就容易出错。",
+            "example": "const sensor = {\n  offset: 3,\n  adjust(t) { return t + this.offset; },\n  batch(values) { return values.map(v => this.adjust(v)); }\n};\nconst fixed = sensor.adjust.bind(sensor);\nconsole.log(fixed(10), sensor.batch([0, 1]));",
+            "experiment": "去掉 .bind(sensor) 后再运行。解释为什么 sensor.batch(...) 的回调不会丢失 this。"
+          },
+          {
+            "title": "类方法和原型",
+            "body": "`new Monitor(...)` 每次构造新的对象。构造器写入的实例字段各自独立，类定义中的普通实例方法位于 `Monitor.prototype`，不同实例可以共享同一个方法实现。\n\n访问 `a.read` 时，引擎从实例查到它的原型，直到命中或到达原型链末端。可以用 `Object.hasOwn` 判断属性是否为对象自身所有。把可变数组放在共享原型上，会让本该隔离的设备记录互相影响。",
+            "example": "class Monitor {\n  constructor(label) { this.label = label; this.data = []; }\n  push(t) { this.data.push(t); }\n}\nconst a = new Monitor(\"a\");\nconst b = new Monitor(\"b\");\na.push(70);\nconsole.log(a.data, b.data, a.push === b.push);\nconsole.log(Object.hasOwn(a, \"push\"));",
+            "experiment": "用 Object.getPrototypeOf(a) === Monitor.prototype 验证方法来源。"
+          },
+          {
+            "title": "只在状态变化时发消息",
+            "body": "同一个温度持续上报时，不应刷屏。把“上一次是否告警”存起来，读到新值时先决定事件，再更新状态。开启、解除和保持是三个互斥结果。\n\n多设备要按 id 保存各自的状态。`Map` 可以用字符串作键，`has` 检查是否注册过，`get` 和 `set` 读写该键的对象。普通对象中的 `constructor` 等属性可能与外部 id 重名，Map 不使用属性查找来存放这些键。",
+            "example": "const last = new Map();\nfor (const [id, val] of [[\"A\",2],[\"B\",2],[\"A\",3]]) {\n  const prev = last.get(id) ?? 0;\n  console.log(id, \"change\", val - prev);\n  last.set(id, val);\n}",
+            "experiment": "增加一条来自 B 的读数。假如只用一个 prev 放在循环外，每台设备第二次读数的差值还正确吗？"
+          }
+        ],
+        "quiz": [
+          {
+            "prompt": "function make(){let n=0;return ()=>++n} const a=make(), b=make(); 执行 a(); a(); 后 b() 返回什么？",
+            "choices": [
+              "3",
+              "0",
+              "1",
+              "undefined"
+            ],
+            "answer": 2,
+            "why": "a 和 b 捕获不同的局部绑定。"
+          },
+          {
+            "prompt": "闭包中外部变量在函数调用前被重新赋值，函数通常读到什么？",
+            "choices": [
+              "最新绑定的值",
+              "创建时的值副本",
+              "undefined",
+              "固定的 0"
+            ],
+            "answer": 0,
+            "why": "闭包访问词法环境里的绑定，变量可以继续变化。"
+          },
+          {
+            "prompt": "for(var i=0;i<3;i++) arr.push(()=>i); 循环结束后这三个回调分别返回？",
+            "choices": [
+              "0,1,2",
+              "1,2,3",
+              "2,2,2",
+              "3,3,3"
+            ],
+            "answer": 3,
+            "why": "三者共享同一个 var 绑定，循环结束时 i 是 3。"
+          },
+          {
+            "prompt": "以 obj.read() 调用一个未绑定的普通方法。方法中的 this 是谁？",
+            "choices": [
+              "window",
+              "obj",
+              "方法自身",
+              "总是 undefined"
+            ],
+            "answer": 1,
+            "why": "点号左侧的对象是此次调用的接收者。"
+          },
+          {
+            "prompt": "需要把依赖 this 的方法作为回调传递，哪个表达式返回固定接收者的函数？",
+            "choices": [
+              "d.read()",
+              "d.read.call(d)",
+              "d.read.bind(d)",
+              "delete d.read"
+            ],
+            "answer": 2,
+            "why": "bind 返回函数，call 会立刻执行。"
+          },
+          {
+            "prompt": "箭头函数中的 this 来自哪里？",
+            "choices": [
+              "定义时的外层环境",
+              "调用它的数组",
+              "第一个参数",
+              "函数名"
+            ],
+            "answer": 0,
+            "why": "箭头函数没有自己独立的 this。"
+          },
+          {
+            "prompt": "class C { f(){} } const a=new C(), b=new C(); a.f===b.f 的值？",
+            "choices": [
+              "false",
+              "true",
+              "抛出异常",
+              "取决于实例名"
+            ],
+            "answer": 1,
+            "why": "类中的普通实例方法定义在原型上。"
+          },
+          {
+            "prompt": "class C { constructor(){this.x=0} f(){} } Object.hasOwn(new C(),'f') 的结果？",
+            "choices": [
+              "undefined",
+              "true",
+              "TypeError",
+              "false"
+            ],
+            "answer": 3,
+            "why": "f 是原型上的方法，不是实例自有字段。"
+          },
+          {
+            "prompt": "需要安全区分设备 ID 'constructor' 与 'toString'，更直接的键值容器是？",
+            "choices": [
+              "Map",
+              "Date",
+              "布尔值",
+              "字符串拼接"
+            ],
+            "answer": 0,
+            "why": "Map 的键空间与对象属性空间分离。"
+          },
+          {
+            "prompt": "当告警只允许上报一次，上次为告警，本次仍为告警，应该输出什么？",
+            "choices": [
+              "再次开启",
+              "解除",
+              "不输出新事件",
+              "清空所有设备"
+            ],
+            "answer": 2,
+            "why": "状态未变化时不重复触发事件。"
+          }
+        ],
+        "pass_score": 80,
+        "assignment": {
+          "filename": "watch.js",
+          "brief": "`input.events` 是按时间排序的记录，每条包含 `id` 与数字 `temp`。为每台设备建立独立状态，初始为正常。用闭包工厂或类实现监视器。\n\n- 正常时温度达到 70，进入告警并输出 `ID HOT`。\n- 告警中温度降到 65 以下，恢复并输出 `ID OK`。恰好 65 仍保持告警。\n- 其他情况不输出。事件须按到达顺序打印，最后输出 `Active: 仍在告警的设备数`。\n\n设备 ID 可能和对象属性重名。每次测试会创建全新环境。",
+          "starter": "function makeWatcher() {\n  let hot = false;\n  return temp => {\n    // 状态改变时返回 \"HOT\" 或 \"OK\"，否则返回 null\n    return null;\n  };\n}\n\nconst watchers = new Map();\nlet active = 0;\nfor (const { id, temp } of input.events) {\n  // TODO 首次遇到 id 时创建独立的 watcher\n  // TODO 读取返回的事件、打印并更新 active\n}\nconsole.log(\"Active:\", active);\n",
+          "explain": "状态存在哪里？举一组 A、B 交错的输入，解释为何不能共用一个 hot。若改用类，如何确保回调里的 this 正确？",
+          "rubric": [
+            "开启和解除边界严格正确，持续告警不重复上报",
+            "每个 id 对应独立闭包或实例，能解释状态生命周期与 this",
+            "交错和特殊 ID 处理稳定，事件顺序和计数一致"
+          ],
+          "cases": [
+            {
+              "name": "温度回落",
+              "input": {
+                "events": [
+                  {
+                    "id": "A",
+                    "temp": 69
+                  },
+                  {
+                    "id": "A",
+                    "temp": 70
+                  },
+                  {
+                    "id": "A",
+                    "temp": 71
+                  },
+                  {
+                    "id": "A",
+                    "temp": 65
+                  },
+                  {
+                    "id": "A",
+                    "temp": 64
+                  }
+                ]
+              },
+              "expected": "A HOT\nA OK\nActive: 0"
+            },
+            {
+              "name": "设备交错",
+              "input": {
+                "events": [
+                  {
+                    "id": "A",
+                    "temp": 76
+                  },
+                  {
+                    "id": "B",
+                    "temp": 65
+                  },
+                  {
+                    "id": "B",
+                    "temp": 72
+                  },
+                  {
+                    "id": "A",
+                    "temp": 60
+                  },
+                  {
+                    "id": "B",
+                    "temp": 65
+                  }
+                ]
+              },
+              "expected": "A HOT\nB HOT\nA OK\nActive: 1"
+            },
+            {
+              "name": "没有事件",
+              "input": {
+                "events": []
+              },
+              "expected": "Active: 0"
+            },
+            {
+              "name": "特殊设备编号",
+              "input": {
+                "events": [
+                  {
+                    "id": "constructor",
+                    "temp": 70
+                  },
+                  {
+                    "id": "__proto__",
+                    "temp": 81
+                  },
+                  {
+                    "id": "constructor",
+                    "temp": 65
+                  },
+                  {
+                    "id": "__proto__",
+                    "temp": 64
+                  }
+                ]
+              },
+              "expected": "constructor HOT\n__proto__ HOT\n__proto__ OK\nActive: 1"
+            },
+            {
+              "name": "从未达到阈值",
+              "input": {
+                "events": [
+                  {
+                    "id": "C",
+                    "temp": 68
+                  },
+                  {
+                    "id": "C",
+                    "temp": 64
+                  },
+                  {
+                    "id": "B",
+                    "temp": 55
+                  }
+                ]
+              },
+              "expected": "Active: 0"
+            },
+            {
+              "name": "同一设备再次告警",
+              "input": {
+                "events": [
+                  {
+                    "id": "X",
+                    "temp": 90
+                  },
+                  {
+                    "id": "X",
+                    "temp": 61
+                  },
+                  {
+                    "id": "X",
+                    "temp": 70
+                  },
+                  {
+                    "id": "X",
+                    "temp": 66
+                  }
+                ]
+              },
+              "expected": "X HOT\nX OK\nX HOT\nActive: 1"
+            }
+          ],
+          "module": ""
+        }
+      }
+    },
+    {
+      "title": "事件循环与异步任务",
+      "content": {
+        "minutes": 100,
+        "summary": "设备返回数据的顺序可能与请求顺序不同。今天先在本机模拟慢响应、快响应和失败，再做一张不会丢设备的巡检表。",
+        "goals": [
+          "预测同步代码、Promise 回调和 await 后续代码的执行顺序",
+          "用 async / await 与 try / catch 处理失败",
+          "同时发起多项任务，按原输入顺序整理每项结果"
+        ],
+        "sections": [
+          {
+            "title": "谁先打印",
+            "body": "JavaScript 会先完成当前同步调用栈，再处理已经排入的微任务。`Promise.resolve().then(fn)` 即使基于已完成的 Promise，也会把回调排到后面。把每一条输出写在纸上，再观察控制台。\n\n浏览器或 Node.js 还能安排计时器等任务。通常要先清空本轮微任务，计时器回调才有机会运行。本实验只实现 ECMAScript 微任务，不提供真实计时器。这里的“快慢”用不同数量的微任务模拟，不代表实际毫秒。",
+            "example": "console.log(\"A\");\nPromise.resolve().then(() => console.log(\"B\"));\nconsole.log(\"C\");",
+            "experiment": "在打印 B 的回调里继续安排一个微任务打印 D，然后在顶层新增一个微任务打印 E。预测 D 和 E 的相对顺序。"
+          },
+          {
+            "title": "一条 Promise 链传递什么",
+            "body": "Promise 表示一次尚未完成、已完成或已拒绝的操作。构造函数收到的执行器会立即运行，`then` 注册的回调稍后执行。一个 Promise 敲定后，后续再调用 resolve 或 reject 不会改变它的结果。\n\n`then` 会返回新的 Promise。回调返回普通值，就把它交给下一环。回调抛出异常，则沿失败路径传递。忘记 return 时，下一个回调拿到的值经常是 `undefined`。",
+            "example": "const p = new Promise(resolve => {\n  console.log(\"send\");\n  resolve(\"42\");\n});\np.then(raw => Number(raw))\n .then(value => console.log(\"result\", value + 1))\n .catch(err => console.log(\"bad\", err.message));\nconsole.log(\"queued\");",
+            "experiment": "把第一个回调换成用花括号包围却没有 return 的形式。为什么最终的计算得到 NaN？"
+          },
+          {
+            "title": "把 await 看作一次让出",
+            "body": "`async` 函数总是返回 Promise。在第一个 await 前，函数照常同步运行。`await` 等待一个值的结果，暂停当前异步函数，并允许调用者继续工作。等待成功会得到值，拒绝则在这一行抛出异常。\n\n这里用一个微任务模拟设备。先保存调用返回的 Promise，再在稍后 await 它。实验区以 ES 模块执行，允许在顶层书写 await。",
+            "example": "async function read() {\n  console.log(\"request\");\n  await Promise.resolve();\n  return 72;\n}\nconst pending = read();\nconsole.log(\"busy\");\nconsole.log(\"temperature\", await pending);",
+            "experiment": "将 await Promise.resolve() 改成 await 0，输出顺序的哪些部分没有改变？"
+          },
+          {
+            "title": "把失败变成可理解的结果",
+            "body": "当设备不在线时，异步接口可能以拒绝结束。在 try 内部 `await` 请求，才能由本层 catch 把失败转换成可显示的结果。`finally` 常用于清理临时状态，避免在里面随意 return 覆盖原来的结果。\n\n`forEach` 不等待异步回调，也不会把多个 Promise 汇总给调用者。若任务必须串行，可用 `for...of` 加 await。若任务彼此独立，可以先构造整个 Promise 数组。",
+            "example": "async function poll(id) {\n  if (id === \"B\") throw new Error(\"OFFLINE\");\n  return id + \" OK\";\n}\nfor (const id of [\"A\", \"B\"]) {\n  try { console.log(await poll(id)); }\n  catch (e) { console.log(id, e.message); }\n}",
+            "experiment": "把 try 移到整个循环外，再追加设备 C。B 失败后，C 还有机会执行吗？"
+          },
+          {
+            "title": "同时启动，按顺序汇总",
+            "body": "`Promise.all` 保留输入顺序，但任一成员拒绝都会使整体拒绝。它不会撤销已经启动的其他工作。如果需要保留每项的成败，可先在每项内部捕获异常，或使用 `Promise.allSettled`。\n\n`allSettled` 返回的每项包含 `status`。成功项有 `value`，失败项有 `reason`。先创建所有任务，再统一等待，最后在结果数组上输出。把打印写在每个任务里，输出往往会按完成顺序出现。",
+            "example": "async function probe(id, steps) {\n  while (steps-- > 0) await Promise.resolve();\n  if (id === \"B\") throw new Error(\"OFFLINE\");\n  console.log(\"finish\", id);\n  return id;\n}\nconst jobs = [probe(\"A\", 2), probe(\"B\", 1), probe(\"C\", 0)];\nconst results = await Promise.allSettled(jobs);\nconsole.log(results.map(r => r.status === \"fulfilled\"\n  ? r.value : r.reason.message));",
+            "experiment": "交换 A、C 的 steps。比较 finish 日志和最后一行的顺序。"
+          }
+        ],
+        "quiz": [
+          {
+            "prompt": "依次执行 log('A'); Promise.resolve().then(()=>log('B')); log('C'); 输出顺序？",
+            "choices": [
+              "A B C",
+              "B A C",
+              "A C B",
+              "C B A"
+            ],
+            "answer": 2,
+            "why": "同步栈先打印 A、C，随后执行已排队的回调。"
+          },
+          {
+            "prompt": "new Promise(executor) 何时调用 executor？",
+            "choices": [
+              "构造过程中立即",
+              "第一次 await 后",
+              "只能由定时器触发",
+              "程序退出时"
+            ],
+            "answer": 0,
+            "why": "构造器会同步调用执行器。"
+          },
+          {
+            "prompt": "async function read(){return 7} 调用 read() 会得到什么？",
+            "choices": [
+              "整数 7",
+              "undefined",
+              "字符串 7",
+              "一个 Promise"
+            ],
+            "answer": 3,
+            "why": "async 函数以 Promise 表示结果。"
+          },
+          {
+            "prompt": "await 一个已完成的 Promise 时，后续语句会怎样？",
+            "choices": [
+              "阻塞整个线程",
+              "稍后恢复本异步函数",
+              "必定报错",
+              "跳过后续代码"
+            ],
+            "answer": 1,
+            "why": "恢复本函数的工作被安排到异步执行阶段。"
+          },
+          {
+            "prompt": "Promise.resolve(2).then(x=>{x+1}).then(log) 最后会打印？",
+            "choices": [
+              "2",
+              "3",
+              "undefined",
+              "NaN"
+            ],
+            "answer": 2,
+            "why": "语句块没有 return，得到 undefined。"
+          },
+          {
+            "prompt": "要在同一层 try/catch 捕获异步拒绝，应该怎么做？",
+            "choices": [
+              "在 try 中 await 请求",
+              "只打印 Promise",
+              "只声明 async",
+              "用 typeof 检查"
+            ],
+            "answer": 0,
+            "why": "await 会把拒绝在当前位置作为异常抛出。"
+          },
+          {
+            "prompt": "一组 Promise 中有一项失败，必须保留每一项的结果，哪个最直接？",
+            "choices": [
+              "Promise.race",
+              "Promise.any",
+              "Promise.resolve",
+              "Promise.allSettled"
+            ],
+            "answer": 3,
+            "why": "allSettled 等待全部结果，区分 fulfilled 与 rejected。"
+          },
+          {
+            "prompt": "Promise.all([slow,fast]) 两项均成功，结果顺序是什么？",
+            "choices": [
+              "fast,slow",
+              "slow,fast",
+              "按字母排序",
+              "不确定"
+            ],
+            "answer": 1,
+            "why": "结果按输入顺序返回。"
+          },
+          {
+            "prompt": "Promise.all 的一个任务失败后，其他已启动的任务怎样？",
+            "choices": [
+              "全部自动取消",
+              "保证还未开始",
+              "不会因此自动取消",
+              "全部重试"
+            ],
+            "answer": 2,
+            "why": "组合器改变的是整体 Promise 的状态。底层任务需要各自支持取消。"
+          },
+          {
+            "prompt": "要让多个独立任务都先启动，再等待汇总，哪种写法合适？",
+            "choices": [
+              "await Promise.all(items.map(load))",
+              "items.forEach(async x=>await load(x))",
+              "await items",
+              "for (const x of items) await load(x)"
+            ],
+            "answer": 0,
+            "why": "map 构造 Promise 数组，all 等待它们。for...of 逐个 await 会串行。"
+          }
+        ],
+        "pass_score": 80,
+        "assignment": {
+          "filename": "poll.js",
+          "brief": "`input` 是设备数组，每项有 `id`、`wait`、`online` 和 `value`。起始代码提供一个仅用微任务模拟的异步函数 `poll`。保持该函数不变。\n\n1. 并发启动所有请求，使用 `Promise.allSettled` 或逐项捕获后 `Promise.all`。\n2. 按输入顺序逐行输出 `ID 数值`。失败时输出 `ID OFFLINE`，不要漏掉后续设备。\n3. 最后一行输出 `OK: 成功数/总数`。数值为 0 也算成功。\n\n这是对纯函数和异步控制流的练习，测试不会访问真实设备。",
+          "starter": "async function poll(d) {\n  for (let i = 0; i < d.wait; i++) await Promise.resolve();\n  if (!d.online) throw new Error(\"OFFLINE\");\n  return d.value;\n}\n\n// TODO 同时启动，统一等待，再按原顺序输出\n",
+          "explain": "说明你在哪一行启动了所有请求。若直接在每个请求完成时打印，会有什么差异？遇到拒绝时其他结果如何保留？",
+          "rubric": [
+            "按输入顺序完整打印每台设备和成功数，保留 0 和单项错误",
+            "能解释 Promise 的调度、结果顺序和拒绝传播",
+            "保留 poll 的异步语义，实际并发发起多个请求并等待完成"
+          ],
+          "cases": [
+            {
+              "name": "先慢后快",
+              "input": [
+                {
+                  "id": "A",
+                  "wait": 4,
+                  "online": true,
+                  "value": 31
+                },
+                {
+                  "id": "B",
+                  "wait": 0,
+                  "online": true,
+                  "value": 22
+                },
+                {
+                  "id": "C",
+                  "wait": 1,
+                  "online": false,
+                  "value": 99
+                }
+              ],
+              "expected": "A 31\nB 22\nC OFFLINE\nOK: 2/3"
+            },
+            {
+              "name": "第一项失败",
+              "input": [
+                {
+                  "id": "B",
+                  "wait": 0,
+                  "online": false,
+                  "value": 8
+                },
+                {
+                  "id": "A",
+                  "wait": 3,
+                  "online": true,
+                  "value": 0
+                }
+              ],
+              "expected": "B OFFLINE\nA 0\nOK: 1/2"
+            },
+            {
+              "name": "没有设备",
+              "input": [],
+              "expected": "OK: 0/0"
+            },
+            {
+              "name": "全部离线",
+              "input": [
+                {
+                  "id": "X",
+                  "wait": 2,
+                  "online": false,
+                  "value": 0
+                },
+                {
+                  "id": "Y",
+                  "wait": 1,
+                  "online": false,
+                  "value": 7
+                }
+              ],
+              "expected": "X OFFLINE\nY OFFLINE\nOK: 0/2"
+            },
+            {
+              "name": "多个相同编号",
+              "input": [
+                {
+                  "id": "X",
+                  "wait": 2,
+                  "online": true,
+                  "value": -1
+                },
+                {
+                  "id": "X",
+                  "wait": 0,
+                  "online": true,
+                  "value": 0
+                },
+                {
+                  "id": "Z",
+                  "wait": 6,
+                  "online": true,
+                  "value": 7
+                }
+              ],
+              "expected": "X -1\nX 0\nZ 7\nOK: 3/3"
+            },
+            {
+              "name": "一台在线",
+              "input": [
+                {
+                  "id": "q",
+                  "wait": 1,
+                  "online": true,
+                  "value": 22.5
+                }
+              ],
+              "expected": "q 22.5\nOK: 1/1"
+            }
+          ],
+          "module": ""
+        }
+      }
+    },
+    {
+      "title": "ES 模块与包管理",
+      "content": {
+        "minutes": 90,
+        "summary": "判断设备状态的规则开始被多个程序复用。今天把纯计算放到 tools.js，让入口文件只负责组织输入和输出，练习如何让接口稳定下来。",
+        "goals": [
+          "读懂具名导出、默认导出、别名与模块作用域",
+          "定义可复用的模块，区分输入验证、计算与显示",
+          "理解 package.json、锁文件和 npm 脚本的作用"
+        ],
+        "sections": [
+          {
+            "title": "拆开入口和规则",
+            "body": "一个文件读输入和打印，另一个文件只做计算。这种分工便于测试，既可以给计算函数传入任意记录，又可以在入口文件替换数据来源。\n\n在右侧打开 `tools.js`，可以看到具名导出的函数。再回到 `example.js`，观察花括号中的导入名和调用处。运行时永远从入口文件开始，本实验额外支持一个同目录的虚拟模块。两个文件都不访问你的真实磁盘。",
+            "example": "import { celsius } from \"./tools.js\";\nconsole.log(celsius(32));\nconsole.log(celsius(86));",
+            "experiment": "给 tools.js 增加一个逆转换函数并导入。检查 86 华氏度能否往返转换。",
+            "module": "export function celsius(f) {\n  return (f - 32) * 5 / 9;\n}"
+          },
+          {
+            "title": "具名导出、别名和默认值",
+            "body": "同一模块可以提供多个具名导出，也可以有一个默认导出。`import { label as show }` 只改变本地名字，导出端的名字保持不变。默认导入不用花括号，本地命名由导入者选择。\n\n模块在严格模式下执行，顶层 `this` 为 `undefined`。每个文件的顶层声明默认留在自己的作用域。不要把共享状态塞进全局对象，优先通过函数参数传递依赖。",
+            "example": "import decorate, { unit as suffix } from \"./tools.js\";\nconsole.log(decorate(42), suffix);\nconsole.log(this === undefined);",
+            "experiment": "把 unit 改成一个不存在的具名导出，观察错误。再恢复，并把默认导入改名。",
+            "module": "export const unit = \"°C\";\nexport default function show(value) {\n  return value + unit;\n}"
+          },
+          {
+            "title": "导入的是活动绑定",
+            "body": "ES 模块会先链接声明，再执行模块的顶层代码。导出的变量可以由导出模块自身更新。导入方读取时能看到该绑定的新值，但不能直接给导入绑定重新赋值。\n\n同一入口里重复引用同一模块时，其顶层初始化通常只发生一次。模块内部的可变状态很容易影响其他调用方。需要独立状态时应导出工厂函数，让调用者显式创建实例。",
+            "example": "import { count, bump } from \"./tools.js\";\nconsole.log(count);\nbump();\nbump();\nconsole.log(count);",
+            "experiment": "把第二个 bump() 改成 count += 1。理解为何可以调用函数更新计数，却不能直接给导入绑定赋值。",
+            "module": "export let count = 0;\nexport function bump() { count += 1; }"
+          },
+          {
+            "title": "包清单和锁文件",
+            "body": "`package.json` 描述项目元数据、依赖范围和可运行脚本。`\"type\": \"module\"` 明确告诉 Node.js 如何解释包中的 .js 文件，.mjs 也可以显式表示 ES 模块。这里为了离线运行，入口和辅助文件一律作为 ES 模块。\n\n在 Node 工程中，`npm install` 用于安装或调整依赖，`package-lock.json` 记录具体解析结果。团队通常提交清单和锁文件。`npm ci` 按锁文件做干净安装，清单不一致会报错。`node_modules` 是安装产物。以下只是读取一个清单对象，实验区不会调用 npm。",
+            "example": "const pkg = {\n  name: \"device-inspector\",\n  type: \"module\",\n  scripts: { start: \"node main.js\", test: \"node --test\" },\n  dependencies: { example: \"^1.2.0\" }\n};\nconsole.log(pkg.type);\nconsole.log(pkg.scripts.test);\nconsole.log(Object.keys(pkg.dependencies));",
+            "experiment": "给清单增加一个名为 check 的脚本，然后打印所有脚本名。",
+            "module": ""
+          },
+          {
+            "title": "让模块承担可测试的责任",
+            "body": "一个函数接收相同参数时产生相同输出，不修改输入，不依赖外部设备，这类纯函数便于写单元测试。先写一组边界对照，再实现规则。失败时优先报告输入、实际值与期望值。\n\n下例使用一个可复用的限制函数。函数不知道变量来自传感器还是配置文件。精度、单位和展示风格由调用者决定。",
+            "example": "import { clamp } from \"./tools.js\";\nfor (const [n, want] of [[-1,0], [0,0], [42,42], [101,100]]) {\n  const got = clamp(n, 0, 100);\n  console.log(n, got, got === want ? \"PASS\" : \"FAIL\");\n}",
+            "experiment": "把 tools.js 中的上限比较暂时移除。哪一项测试会最先暴露问题？",
+            "module": "export function clamp(n, low, high) {\n  return Math.max(low, Math.min(n, high));\n}"
+          }
+        ],
+        "quiz": [
+          {
+            "prompt": "把工具模块中名为 normalize 的函数以原名具名导入，哪种写法正确？",
+            "choices": [
+              "import normalize from \"./tools.js\"",
+              "import { normalize } from \"./tools.js\"",
+              "include \"tools.js\"",
+              "require normalize"
+            ],
+            "answer": 1,
+            "why": "具名导入使用花括号，名字需要匹配导出。"
+          },
+          {
+            "prompt": "import { n as count } ... 之后，本地使用哪个名字？",
+            "choices": [
+              "count",
+              "n",
+              "as",
+              "两个都有效"
+            ],
+            "answer": 0,
+            "why": "as 后面是本地绑定名。"
+          },
+          {
+            "prompt": "一个 ES 模块最多可以有几个默认导出？",
+            "choices": [
+              "不限",
+              "0",
+              "2",
+              "1"
+            ],
+            "answer": 3,
+            "why": "默认导出最多一个，具名导出可有多个。"
+          },
+          {
+            "prompt": "ES 模块顶层的 this 是什么？",
+            "choices": [
+              "window",
+              "当前文件对象",
+              "undefined",
+              "globalThis"
+            ],
+            "answer": 2,
+            "why": "模块代码在严格模式下运行，顶层 this 为 undefined。"
+          },
+          {
+            "prompt": "导出模块用函数更新 export let n，导入方下次读 n 时看到什么？",
+            "choices": [
+              "旧快照",
+              "新值",
+              "总是 0",
+              "只有重启后更新"
+            ],
+            "answer": 1,
+            "why": "导入的活动绑定可以反映导出方的更新。"
+          },
+          {
+            "prompt": "导入方能直接给 import { n } 中的 n 重新赋值吗？",
+            "choices": [
+              "可以，用 let",
+              "可以，非严格模式下",
+              "只能给数字赋值",
+              "不能直接重新绑定"
+            ],
+            "answer": 3,
+            "why": "导入绑定由导出模块管理。"
+          },
+          {
+            "prompt": "声明项目脚本与直接依赖的常用文件是？",
+            "choices": [
+              "package.json",
+              "node_modules",
+              "README.md",
+              "main.js"
+            ],
+            "answer": 0,
+            "why": "package.json 中有 scripts 和 dependencies 等字段。"
+          },
+          {
+            "prompt": "锁文件的主要作用是什么？",
+            "choices": [
+              "存放作业结果",
+              "保护文件写权限",
+              "记录依赖的具体解析版本",
+              "保存账号密码"
+            ],
+            "answer": 2,
+            "why": "锁文件记录了依赖及解析信息，有助于复现安装。"
+          },
+          {
+            "prompt": "在有有效锁文件且清单一致的工程中，哪条命令常用于 CI 干净安装？",
+            "choices": [
+              "npm init",
+              "npm ci",
+              "node test",
+              "npm publish"
+            ],
+            "answer": 1,
+            "why": "npm ci 按项目锁文件安装，要求与清单一致。"
+          },
+          {
+            "prompt": "下列函数中，哪个最容易用固定输入重复测试？",
+            "choices": [
+              "读取系统时间的函数",
+              "先修改全局表的函数",
+              "真实请求设备的函数",
+              "只按输入温度返回告警级别的函数"
+            ],
+            "answer": 3,
+            "why": "确定的纯函数不依赖网络或变化的外部状态。"
+          }
+        ],
+        "pass_score": 80,
+        "assignment": {
+          "filename": "report.js",
+          "module": "export function normalize(raw) {\n  // TODO 只接受有限数字、非空且可转换为有限数的字符串\n  return null;\n}\n\nexport function classify(value, limit) {\n  // TODO 返回 INVALID、HOT 或 OK\n}\n",
+          "starter": "import { normalize, classify } from \"./tools.js\";\n\nfor (const raw of input.readings) {\n  // TODO 先转换，后分类，按顺序打印\n}\n",
+          "brief": "在右侧编辑 `report.js` 和 `tools.js` 两个文件。输入为 `{ readings, limit }`，limit 是数字。\n\n1. 在 `tools.js` 中具名导出 `normalize(raw)`。有限数字原样保留，非空字符串先 trim，再用 Number 转换并验证。其余数据返回 null，包括布尔值、空白和非有限数。\n2. 具名导出 `classify(value, limit)`。null 得到 INVALID，数值达到 limit 为 HOT，其他为 OK。\n3. 在入口导入并调用两个函数。每项打印一行 `级别 数值`，无效值打印 `INVALID -`。空数组只打印 `EMPTY`。\n\n测试从入口文件运行，切换文件不会丢弃正在编辑的内容。",
+          "explain": "说清入口文件与工具模块各自负责什么。为什么转换前要排除空字符串和布尔值？给出一组你自己设计的边界测试。",
+          "rubric": [
+            "能处理空串、非法项、数字字符串和零值并按顺序输出",
+            "确实使用具名导入导出，两个纯函数的职责清楚",
+            "说明类型守卫的理由和有效的边界测试"
+          ],
+          "cases": [
+            {
+              "name": "混合类型",
+              "input": {
+                "readings": [
+                  " 70 ",
+                  69,
+                  null,
+                  false,
+                  "bad",
+                  0
+                ],
+                "limit": 70
+              },
+              "expected": "HOT 70\nOK 69\nINVALID -\nINVALID -\nINVALID -\nOK 0"
+            },
+            {
+              "name": "空数组",
+              "input": {
+                "readings": [],
+                "limit": 40
+              },
+              "expected": "EMPTY"
+            },
+            {
+              "name": "空白与字符串零",
+              "input": {
+                "readings": [
+                  "",
+                  "  ",
+                  "0",
+                  "-1.25",
+                  true
+                ],
+                "limit": 0
+              },
+              "expected": "INVALID -\nINVALID -\nHOT 0\nOK -1.25\nINVALID -"
+            },
+            {
+              "name": "边界与指数",
+              "input": {
+                "readings": [
+                  "6.99e1",
+                  "7e1",
+                  "1e999",
+                  "Infinity"
+                ],
+                "limit": 70
+              },
+              "expected": "OK 69.9\nHOT 70\nINVALID -\nINVALID -"
+            },
+            {
+              "name": "复合类型",
+              "input": {
+                "readings": [
+                  [],
+                  [
+                    1
+                  ],
+                  {},
+                  32
+                ],
+                "limit": 32
+              },
+              "expected": "INVALID -\nINVALID -\nINVALID -\nHOT 32"
+            },
+            {
+              "name": "单位污染",
+              "input": {
+                "readings": [
+                  "72°C",
+                  "30ms",
+                  "0.00",
+                  " 25.50 "
+                ],
+                "limit": 10
+              },
+              "expected": "INVALID -\nINVALID -\nOK 0\nHOT 25.5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "title": "接口数据与异常处理",
+      "content": {
+        "minutes": 100,
+        "summary": "设备接口返回了 503、截断的 JSON 和合法的零值。今天写一层可靠的解析逻辑，让一台设备的错误不会中断整批巡检。",
+        "goals": [
+          "区分 JavaScript 引擎、浏览器与 Node.js 的职责",
+          "区分连接异常、HTTP 状态、JSON 语法和业务字段错误",
+          "保留每台设备的失败原因，并生成稳定可读的报告"
+        ],
+        "sections": [
+          {
+            "title": "把环境和业务逻辑分开",
+            "body": "JavaScript 规定函数、对象、Promise、模块等语言机制。文件系统、终端参数、HTTP 和页面元素由宿主环境提供。Node.js 中可以用 `process.argv` 读取命令行参数，用 `node:fs/promises` 读文件。浏览器提供 document 操作页面。\n\n若把判断规则写在纯函数里，同一套逻辑就能由命令行、本地测试或桌面端重复使用。本课用给定输入替代命令行参数，并用模拟响应替代真实请求，运行时不会访问你的设备。",
+            "example": "function config(args) {\n  const [host, raw = \"70\"] = args;\n  const limit = Number(raw);\n  if (!host || !Number.isFinite(limit)) {\n    throw new Error(\"配置无效\");\n  }\n  return { host, limit };\n}\nconsole.log(config([\"board-A\", \"0\"]));\nconsole.log(typeof process, typeof document);",
+            "experiment": "先把第二个参数省略，再传入 \"foo\"。如果空字符串也不合法，你会把检查放在哪一层？"
+          },
+          {
+            "title": "解析与序列化",
+            "body": "JSON 交换文本使用双引号，不能有注释和尾随逗号。`JSON.parse` 把文本还原为 JavaScript 值，不合法时抛出 SyntaxError。解析成功的值可能是数组、数字甚至 null，仍需验证形状。\n\n`JSON.stringify` 把值编码为字符串。普通对象中值为 undefined 的字段会被省略，数组中相应位置会变成 null。标准 JSON 不支持 BigInt，设备长编号一般在传输时就约定为字符串。",
+            "example": "const data = JSON.parse('{\"id\":\"9007199254740993\",\"temp\":0}');\nconsole.log(typeof data.id, data.temp);\nconsole.log(JSON.stringify({ temp: undefined, up: false }));\nconsole.log(JSON.stringify([undefined, 0]));",
+            "experiment": "把 JSON 文本里的 id 从字符串改为数字，再打印 id，看精度是否保持。"
+          },
+          {
+            "title": "先识别响应状态",
+            "body": "真实的 fetch 请求取得 HTTP 错误响应时也可能正常返回 Response。响应的 `ok` 表示状态码位于 200 到 299。连接失败和业务错误需要分别记录，不能只用一个 catch 把所有问题写成“网络错误”。\n\n本实验提供简化版接口，`text()` 异步返回字符串。先检查状态，再读响应体，可以避免把网关错误页面当成设备 JSON。204 也属于成功状态，但本课要求返回设备数据，所以空正文仍需单独处理。",
+            "example": "async function mock(status, body) {\n  return { status, ok: status >= 200 && status < 300,\n    text: async () => body };\n}\nconst res = await mock(503, \"<html>busy</html>\");\nif (!res.ok) console.log(\"HTTP\", res.status);\nelse console.log(await res.text());",
+            "experiment": "将 503 改成 200。现在 HTTP 成功了，这能说明正文一定是合法数据吗？"
+          },
+          {
+            "title": "解析之后还有校验",
+            "body": "`JSON.parse(\"null\")` 能成功执行，却不能直接访问其字段。先用可选链取值，再用 `Number.isFinite` 做数字检查。`if (!value)` 会错误地排除 0。也不要只看 `typeof value === \"number\"`，因为 NaN 的类型同样是 number。\n\n把捕获范围限制在真正可能产生该错误的语句上。例如下面只拦截解析的异常。后面即使出现新的程序错误，也不会伪装成 JSON 错误。",
+            "example": "function decode(body) {\n  let data;\n  try { data = JSON.parse(body); }\n  catch { return \"JSON\"; }\n  if (!Number.isFinite(data?.temp)) return \"DATA\";\n  return \"OK \" + data.temp;\n}\nfor (const s of ['{\"temp\":0}', 'null', '{bad']) {\n  console.log(decode(s));\n}",
+            "experiment": "增加字符串温度、空对象和数组三个 JSON 文本，说明各自会走哪条路径。"
+          },
+          {
+            "title": "让失败也有结构",
+            "body": "批量任务中，保留设备 id 和明确的失败类别，便于决定下一步。连接失败可能需要检查链路，HTTP 状态要先看服务端响应，格式错误和字段缺失则应检查数据协议。这里不自动重试，避免没有边界的请求循环。\n\n先把每项结果归一成统一对象，最后一步再整体格式化。日志可以保留诊断信息，但不应打印凭据、完整请求头或不必要的原始响应。",
+            "example": "const rows = [\n  { id: \"A\", ok: true, temp: 0 },\n  { id: \"B\", ok: false, reason: \"DATA\" }\n];\nfor (const r of rows) {\n  console.log(r.id, r.ok ? r.temp : r.reason);\n}\nconsole.log(\"failed\", rows.filter(r => !r.ok).length);",
+            "experiment": "用一台温度为 0 的设备测试使用 r.temp || r.reason 的错误写法。"
+          }
+        ],
+        "quiz": [
+          {
+            "prompt": "下面哪个由 Node.js 宿主环境提供？",
+            "choices": [
+              "Promise",
+              "JSON.parse",
+              "Array.prototype.map",
+              "process.argv"
+            ],
+            "answer": 3,
+            "why": "process 是 Node.js 的宿主接口，本地纯 JS 实验区不暴露它。"
+          },
+          {
+            "prompt": "JSON.parse('null') 的结果是？",
+            "choices": [
+              "空对象",
+              "null",
+              "字符串 null",
+              "SyntaxError"
+            ],
+            "answer": 1,
+            "why": "null 是合法的 JSON 值。"
+          },
+          {
+            "prompt": "哪个文本是合法 JSON？",
+            "choices": [
+              "{a:1}",
+              "{'a':1}",
+              "{\"a\":1}",
+              "{\"a\":1,}"
+            ],
+            "answer": 2,
+            "why": "键必须双引号包围，末尾不能有多余的逗号。"
+          },
+          {
+            "prompt": "JSON.stringify({x:undefined,y:0}) 会返回？",
+            "choices": [
+              "{\"y\":0}",
+              "{\"x\":undefined,\"y\":0}",
+              "{\"x\":null,\"y\":0}",
+              "抛出异常"
+            ],
+            "answer": 0,
+            "why": "undefined 对象字段被忽略，0 保留。"
+          },
+          {
+            "prompt": "HTTP 返回 404，fetch 一定会因这个状态码拒绝吗？",
+            "choices": [
+              "不一定，应检查 response.ok",
+              "一定",
+              "只有 4xx 会拒绝",
+              "只有 5xx 会拒绝"
+            ],
+            "answer": 0,
+            "why": "收到 HTTP 响应时通常仍会得到 Response。"
+          },
+          {
+            "prompt": "下列状态码中，哪个通常使 Response.ok 为 true？",
+            "choices": [
+              "301",
+              "404",
+              "204",
+              "503"
+            ],
+            "answer": 2,
+            "why": "响应成功范围为 200 到 299，成功并不总有正文。"
+          },
+          {
+            "prompt": "JSON.parse('{') 更适合归入哪类错误？",
+            "choices": [
+              "HTTP 状态错误",
+              "JSON 语法错误",
+              "连接超时",
+              "业务值越界"
+            ],
+            "answer": 1,
+            "why": "文本不完整，解析会抛出 SyntaxError。"
+          },
+          {
+            "prompt": "应当接受 0 并拒绝 \"0\" 时，应使用什么检查？",
+            "choices": [
+              "Boolean(v)",
+              "v == 0",
+              "!!v",
+              "Number.isFinite(v)"
+            ],
+            "answer": 3,
+            "why": "Number.isFinite 只接受有限 number。"
+          },
+          {
+            "prompt": "如何避免设备长编号在传输时丢失整数精度？",
+            "choices": [
+              "先用 Number 转换再转回字符串",
+              "协议双方使用字符串传输编号",
+              "转为 32 位位运算结果",
+              "只保留最后六位"
+            ],
+            "answer": 1,
+            "why": "标识符不参与数值计算，字符串能完整保留每个字符。"
+          },
+          {
+            "prompt": "批量解析时如何避免一条坏记录吞掉所有结果？",
+            "choices": [
+              "忽略所有异常",
+              "整个批次只用一次 JSON.parse",
+              "为每项保存成功值或明确错误，再统一汇总",
+              "遇到第一项错误就 return 整批"
+            ],
+            "answer": 2,
+            "why": "每台设备的错误在自己的处理流程里分类。"
+          }
+        ],
+        "pass_score": 80,
+        "assignment": {
+          "filename": "decode.js",
+          "brief": "`input` 是有序的模拟请求数组。保留起始代码的 `request`。请实现 `inspect`，为每条记录按下列优先级返回一个字符串。\n\n1. 请求拒绝返回 `NETWORK`。\n2. HTTP 未成功返回 `HTTP_状态码`，例如 `HTTP_503`。此时即使正文非法也不要解析。\n3. 正文不是合法 JSON，返回 `JSON`。\n4. 正文中 temp 不是有限数字，返回 `DATA`。合法 JSON 中的 null 也应这样处理。\n5. 成功返回 `OK 数字`，保留 0 和负数。\n\n按输入顺序逐行打印 `ID 结果`，最后一行 `Failed: 失败数`。空输入只打印最后一行。",
+          "starter": "async function request(row) {\n  if (row.fail) throw new Error(\"connection\");\n  return {\n    status: row.status,\n    ok: row.status >= 200 && row.status < 300,\n    text: async () => row.body\n  };\n}\n\nasync function inspect(row) {\n  // TODO 分开处理请求、状态、解析与字段校验\n}\n\nlet failed = 0;\nfor (const row of input) {\n  const result = await inspect(row);\n  // TODO 打印并统计\n}\nconsole.log(\"Failed:\", failed);\n",
+          "explain": "若一台设备返回 503 和不合法的 JSON，应报告哪个错误？再说明一个 HTTP 成功却不能作为有效读数的例子。",
+          "rubric": [
+            "错误优先级正确，保留设备编号、顺序与全部失败数",
+            "能说明 HTTP 状态、连接失败、JSON 语法与业务字段的差别",
+            "仅在必要范围内捕获异常，未访问真实网络或硬编码输入"
+          ],
+          "cases": [
+            {
+              "name": "混合结果",
+              "input": [
+                {
+                  "id": "A",
+                  "status": 200,
+                  "body": "{\"temp\":0}",
+                  "fail": false
+                },
+                {
+                  "id": "B",
+                  "status": 503,
+                  "body": "busy",
+                  "fail": false
+                },
+                {
+                  "id": "C",
+                  "status": 200,
+                  "body": "{",
+                  "fail": false
+                },
+                {
+                  "id": "D",
+                  "status": 200,
+                  "body": "{\"temp\":\"72\"}",
+                  "fail": false
+                },
+                {
+                  "id": "E",
+                  "status": 0,
+                  "body": "",
+                  "fail": true
+                }
+              ],
+              "expected": "A OK 0\nB HTTP_503\nC JSON\nD DATA\nE NETWORK\nFailed: 4"
+            },
+            {
+              "name": "连接优先",
+              "input": [
+                {
+                  "id": "n",
+                  "status": 404,
+                  "body": "{",
+                  "fail": true
+                },
+                {
+                  "id": "s",
+                  "status": 404,
+                  "body": "{",
+                  "fail": false
+                }
+              ],
+              "expected": "n NETWORK\ns HTTP_404\nFailed: 2"
+            },
+            {
+              "name": "空响应与空值",
+              "input": [
+                {
+                  "id": "a",
+                  "status": 204,
+                  "body": "",
+                  "fail": false
+                },
+                {
+                  "id": "b",
+                  "status": 200,
+                  "body": "null",
+                  "fail": false
+                },
+                {
+                  "id": "c",
+                  "status": 201,
+                  "body": "{\"temp\":-3.5}",
+                  "fail": false
+                }
+              ],
+              "expected": "a JSON\nb DATA\nc OK -3.5\nFailed: 2"
+            },
+            {
+              "name": "字段缺失",
+              "input": [
+                {
+                  "id": "a",
+                  "status": 200,
+                  "body": "[]",
+                  "fail": false
+                },
+                {
+                  "id": "b",
+                  "status": 200,
+                  "body": "{}",
+                  "fail": false
+                },
+                {
+                  "id": "c",
+                  "status": 200,
+                  "body": "{\"temp\":false}",
+                  "fail": false
+                }
+              ],
+              "expected": "a DATA\nb DATA\nc DATA\nFailed: 3"
+            },
+            {
+              "name": "成功范围",
+              "input": [
+                {
+                  "id": "e",
+                  "status": 299,
+                  "body": "{\"temp\":21}",
+                  "fail": false
+                },
+                {
+                  "id": "g",
+                  "status": 300,
+                  "body": "{\"temp\":13}",
+                  "fail": false
+                }
+              ],
+              "expected": "e OK 21\ng HTTP_300\nFailed: 1"
+            },
+            {
+              "name": "无请求",
+              "input": [],
+              "expected": "Failed: 0"
+            }
+          ],
+          "module": ""
+        }
+      }
+    },
+    {
+      "title": "项目实战 · 设备巡检",
+      "content": {
+        "minutes": 120,
+        "summary": "把前六天的知识组合成一份可交付的巡检报告。输入是一组模拟设备请求，输出要稳定、可复查，单台设备失败不能丢掉其他结果。",
+        "goals": [
+          "先定义可核对的输入、输出和失败规则",
+          "按模块拆分判断、异步采集和展示，支持配置覆盖",
+          "独立设计回归用例，解释输出、复杂度和真实部署时还需要哪些能力"
+        ],
+        "sections": [
+          {
+            "title": "先手算一份验收样本",
+            "body": "先从需求推导输出，再动手写代码。设备有四种最终状态。`OFFLINE` 表示请求没有得到结果，`INVALID` 表示拿到了数据但不能使用，`WARN` 表示读数达到告警阈值，`OK` 表示有效且正常。\n\n每台设备只能计入一种状态。总数必须等于四个计数之和。设想一台离线设备同时带有一条旧的高温缓存，首先应保留离线事实。如果数据已经损坏，不应把缺失读数默认为正常的 0。",
+            "example": "const states = [\"OK\", \"WARN\", \"OFFLINE\", \"INVALID\"];\nconst counts = { OK:0, WARN:0, OFFLINE:0, INVALID:0 };\nfor (const state of states) counts[state]++;\nconst total = Object.values(counts).reduce((a,b)=>a+b,0);\nconsole.log(counts, total === states.length);",
+            "experiment": "给 states 多加一个 WARN，再把整个数组清空。检查总数不变量。"
+          },
+          {
+            "title": "把配置边界放进测试",
+            "body": "默认温度阈值 70 是可以被覆盖的配置。只有缺失或 null 触发默认值，0 是合法阈值。CPU 和内存无论如何仍按 80 判定。将配置读取与告警判定分开，便于分别定位默认值错误和比较错误。\n\n边界值测试最好包括低一档、恰好等于、高一档。再补一组乱序输入，防止不必要的排序改变报告。",
+            "example": "for (const cfg of [{}, { limit: 0 }, { limit: 70 }]) {\n  const limit = cfg.limit ?? 70;\n  const probes = [limit - 1, limit, limit + 1];\n  console.log(limit, probes.map(t => t >= limit));\n}",
+            "experiment": "把 ?? 换成 ||，观察刚才的三组布尔值是否还相同。为什么还必须核对输出中的阈值本身？"
+          },
+          {
+            "title": "划出能够独立测试的模块",
+            "body": "让入口负责调用异步接口，工具文件接收普通数据并做纯计算。工具函数无需知道请求发给谁，也不需要打印。这样的模块可以直接用手写记录测试。\n\n一种做法是在入口捕获离线错误，解析工具将损坏正文标记为无效，判定工具把有效数据转换成状态。你也可以采用其他拆法。注意检查 JSON 得到的对象是否存在，`Number.isFinite` 不做隐式转换。",
+            "example": "const candidates = [\n  { cpu: 0, memory: 30, temperature: -1 },\n  { cpu: \"20\", memory: 30, temperature: 62 },\n  null\n];\nfor (const data of candidates) {\n  const keys = [\"cpu\", \"memory\", \"temperature\"];\n  console.log(keys.every(k => Number.isFinite(data?.[k])));\n}",
+            "experiment": "试一个 CPU 为 130 的记录。它是有限数字，但按项目合同还需要通过什么检查？"
+          },
+          {
+            "title": "固定输入顺序和错误归属",
+            "body": "如果在每个请求回调里直接输出，慢设备会跑到报告末尾。给每项任务保留输入索引，全部完成后再按原序生成报告。不能把数组转成 id 唯一的对象后再统计，因为巡检清单可能有同一台设备的多条记录。\n\n当前的 wait 只表示微任务让出次数，真实网络还要处理超时、取消、并发上限与鉴权。不要把真实设备地址或令牌放进作业。",
+            "example": "const requests = [{id:\"B\", wait:2}, {id:\"A\",wait:0}];\nconst tasks = requests.map(async r => {\n  for(let i=0; i<r.wait; i++) await Promise.resolve();\n  console.log(\"finish\", r.id);\n  return r.id;\n});\nconsole.log(\"report\", (await Promise.all(tasks)).join(\",\"));",
+            "experiment": "让两条记录的 id 相同。为什么按 id 去重可能改变本次采样总数？"
+          },
+          {
+            "title": "给自己的实现做一次审查",
+            "body": "从第一行到最后一行追踪一次成功和一次失败。检查三个问题。第一，是否在启动下一项任务前就等待了上一项。第二，是否用一个过大的 catch 把程序错误当作设备离线。第三，是否用固定结果迎合样例。\n\n提交说明中写下自己设计的输入、预测的输出、实际验证方法。若有 n 条记录、每条正文长度有固定上限，考虑处理逻辑需要遍历几次、保留多少结果。真实设备场景还要考虑峰值并发和日志脱敏。",
+            "example": "function audit(lines, counts) {\n  const sum = Object.values(counts).reduce((n, x) => n + x, 0);\n  if (sum !== lines.length) throw new Error(\"漏计或重复计数\");\n  console.log(\"checked\", sum);\n}\naudit([\"A OK\", \"B WARN\"], {OK:1, WARN:1, OFFLINE:0, INVALID:0});",
+            "experiment": "人为把 WARN 计数改成 0，观察错误。为自己的程序再设计一个能识别顺序错误的测试。"
+          }
+        ],
+        "quiz": [
+          {
+            "prompt": "给温度阈值设置默认值 70，同时保留合法的 0，应该使用？",
+            "choices": [
+              "limit || 70",
+              "limit ?? 70",
+              "limit && 70",
+              "Boolean(limit)"
+            ],
+            "answer": 1,
+            "why": "空值合并只为 null 和 undefined 使用默认值。"
+          },
+          {
+            "prompt": "CPU 达到 80 需要告警，条件应当怎样写？",
+            "choices": [
+              "cpu > 80",
+              "cpu === 80",
+              "cpu >= 80",
+              "cpu <= 80"
+            ],
+            "answer": 2,
+            "why": "达到阈值包括相等和超过。"
+          },
+          {
+            "prompt": "JSON 解析成功，cpu 却为字符串 '85'，项目要求数字类型，应该归入哪一类？",
+            "choices": [
+              "INVALID",
+              "WARN",
+              "OK",
+              "OFFLINE"
+            ],
+            "answer": 0,
+            "why": "先验证数据类型，再判阈值，不能让比较运算顺手转换。"
+          },
+          {
+            "prompt": "设备连接失败且记录包含上次的高温缓存，本次状态应是什么？",
+            "choices": [
+              "WARN",
+              "INVALID",
+              "OK",
+              "OFFLINE"
+            ],
+            "answer": 3,
+            "why": "先依据本次采集成败分类。"
+          },
+          {
+            "prompt": "并发请求中，最稳妥的打印位置是？",
+            "choices": [
+              "每项完成的回调里",
+              "等待汇总后按输入顺序遍历",
+              "按完成时间排序后",
+              "只打印第一项"
+            ],
+            "answer": 1,
+            "why": "按输入顺序汇总，避免到达时序改变报告。"
+          },
+          {
+            "prompt": "清单中设备 ID 重复时，怎样保证每条记录都输出？",
+            "choices": [
+              "保留有序数组或逐项索引",
+              "只保留最后一项",
+              "按 ID 放入 Set",
+              "只打印非重复值"
+            ],
+            "answer": 0,
+            "why": "条目粒度是一次请求，同一设备也可能有多次采样。"
+          },
+          {
+            "prompt": "纯计算模块适合承担哪项工作？",
+            "choices": [
+              "打开串口",
+              "写日志文件",
+              "判定一条已解析记录是否合格",
+              "替调用者修改全局输入"
+            ],
+            "answer": 2,
+            "why": "只处理传入数据的函数容易复用和测试。"
+          },
+          {
+            "prompt": "哪项约束适合用于自动检查每份报告？",
+            "choices": [
+              "WARN 必须大于 0",
+              "在线数等于离线数",
+              "结果必须按 ID 排序",
+              "四种状态计数和等于输入条数"
+            ],
+            "answer": 3,
+            "why": "每条输入恰好进入一种状态。"
+          },
+          {
+            "prompt": "阈值 70 的关键边界测试应该包含哪组温度？",
+            "choices": [
+              "只有 72",
+              "69、70、71",
+              "都在 80 以上",
+              "只有空数组"
+            ],
+            "answer": 1,
+            "why": "相等边界能发现将 >= 错写成 > 的问题。"
+          },
+          {
+            "prompt": "迁移到大量真实设备时，最应补充哪一组能力？",
+            "choices": [
+              "无限并发和无限重试",
+              "忽略证书错误",
+              "超时、取消、并发上限和敏感日志处理",
+              "把凭证写进作业"
+            ],
+            "answer": 2,
+            "why": "真实环境还需要控制资源与敏感信息，离线用例不会替你验证这些能力。"
+          }
+        ],
+        "pass_score": 80,
+        "assignment": {
+          "filename": "main.js",
+          "brief": "独立完成一个双文件巡检工具。输入为 `{ limit?, devices }`。入口保留提供的 `fetchStatus`，每项请求一次，先启动全部请求，再按输入顺序报告。在 `tools.js` 中导出至少一个纯函数，并在入口具名导入使用。\n\n每条记录打印 `ID 状态`。判断顺序如下。\n\n1. 请求失败为 `OFFLINE`。\n2. 正文无法解析为 JSON，或缺少有限数字 cpu、memory、temperature，或 cpu 或 memory 不在闭区间 [0, 100]，均为 `INVALID`。\n3. CPU 或内存达到 80，或者温度达到 `input.limit ?? 70`，为 `WARN`。\n4. 其他为 `OK`。\n\n每条记录只计一次，重复 ID 也保留。最后输出一行 `Summary: OK=数量 WARN=数量 OFFLINE=数量 INVALID=数量`。空清单也输出全零汇总。不能硬编码样例。",
+          "starter": "// 请从 ./tools.js 导入自己的纯函数\nasync function fetchStatus(item) {\n  for (let i = 0; i < item.wait; i++) await Promise.resolve();\n  if (!item.online) throw new Error(\"OFFLINE\");\n  return item.body;\n}\n\n// TODO 并发读取，分类，按输入顺序输出并汇总\n",
+          "module": "// TODO 实现并导出至少一个纯函数\n// 模块中不要访问网络，也不需要 console.log\n",
+          "explain": "解释模块分工和并发方式，给出一个自设计边界用例、预测结果和验证方法。估算 n 条记录的时间与空间开销，说明接入真实设备前还缺哪些能力。",
+          "rubric": [
+            "采集按输入顺序完整输出，异常类别与四项计数正确",
+            "使用可复用的纯函数模块，异步任务并发启动且不会因单台失败中断",
+            "能解释零阈值、无效值、重复 ID 的处理，提出有效的额外测试",
+            "说明复杂度、并发边界与真实部署前的改进项"
+          ],
+          "cases": [
+            {
+              "name": "混合设备",
+              "input": {
+                "limit": null,
+                "devices": [
+                  {
+                    "id": "RK3588",
+                    "wait": 3,
+                    "online": true,
+                    "body": "{\"cpu\":85,\"memory\":65,\"temperature\":72}"
+                  },
+                  {
+                    "id": "A",
+                    "wait": 0,
+                    "online": true,
+                    "body": "{\"cpu\":31,\"memory\":50,\"temperature\":40}"
+                  },
+                  {
+                    "id": "B",
+                    "wait": 2,
+                    "online": false,
+                    "body": "{"
+                  },
+                  {
+                    "id": "C",
+                    "wait": 1,
+                    "online": true,
+                    "body": "{"
+                  }
+                ]
+              },
+              "expected": "RK3588 WARN\nA OK\nB OFFLINE\nC INVALID\nSummary: OK=1 WARN=1 OFFLINE=1 INVALID=1"
+            },
+            {
+              "name": "全部在边界",
+              "input": {
+                "limit": 70,
+                "devices": [
+                  {
+                    "id": "cpu",
+                    "wait": 1,
+                    "online": true,
+                    "body": "{\"cpu\":80,\"memory\":20,\"temperature\":60}"
+                  },
+                  {
+                    "id": "mem",
+                    "wait": 2,
+                    "online": true,
+                    "body": "{\"cpu\":46,\"memory\":80,\"temperature\":55}"
+                  },
+                  {
+                    "id": "tmp",
+                    "wait": 0,
+                    "online": true,
+                    "body": "{\"cpu\":76,\"memory\":79,\"temperature\":70}"
+                  },
+                  {
+                    "id": "ok",
+                    "wait": 0,
+                    "online": true,
+                    "body": "{\"cpu\":79,\"memory\":79,\"temperature\":69}"
+                  }
+                ]
+              },
+              "expected": "cpu WARN\nmem WARN\ntmp WARN\nok OK\nSummary: OK=1 WARN=3 OFFLINE=0 INVALID=0"
+            },
+            {
+              "name": "阈值为零",
+              "input": {
+                "limit": 0,
+                "devices": [
+                  {
+                    "id": "D",
+                    "wait": 2,
+                    "online": true,
+                    "body": "{\"cpu\":0,\"memory\":0,\"temperature\":0}"
+                  },
+                  {
+                    "id": "D",
+                    "wait": 1,
+                    "online": true,
+                    "body": "{\"cpu\":0,\"memory\":0,\"temperature\":-1}"
+                  },
+                  {
+                    "id": "E",
+                    "wait": 0,
+                    "online": false,
+                    "body": "{\"cpu\":0,\"memory\":0,\"temperature\":0}"
+                  }
+                ]
+              },
+              "expected": "D WARN\nD OK\nE OFFLINE\nSummary: OK=1 WARN=1 OFFLINE=1 INVALID=0"
+            },
+            {
+              "name": "字段类型错误",
+              "input": {
+                "devices": [
+                  {
+                    "id": "A",
+                    "wait": 1,
+                    "online": true,
+                    "body": "{\"cpu\":\"80\",\"memory\":60,\"temperature\":70}"
+                  },
+                  {
+                    "id": "B",
+                    "wait": 0,
+                    "online": true,
+                    "body": "null"
+                  },
+                  {
+                    "id": "C",
+                    "wait": 2,
+                    "online": true,
+                    "body": "{}"
+                  },
+                  {
+                    "id": "D",
+                    "wait": 2,
+                    "online": true,
+                    "body": "{\"cpu\":0,\"memory\":101,\"temperature\":75}"
+                  }
+                ]
+              },
+              "expected": "A INVALID\nB INVALID\nC INVALID\nD INVALID\nSummary: OK=0 WARN=0 OFFLINE=0 INVALID=4"
+            },
+            {
+              "name": "高温阈值覆盖",
+              "input": {
+                "limit": 105,
+                "devices": [
+                  {
+                    "id": "z",
+                    "wait": 3,
+                    "online": true,
+                    "body": "{\"cpu\":0,\"memory\":0,\"temperature\":85}"
+                  },
+                  {
+                    "id": "A",
+                    "wait": 1,
+                    "online": true,
+                    "body": "{\"cpu\":-1,\"memory\":60,\"temperature\":22}"
+                  },
+                  {
+                    "id": "x",
+                    "wait": 2,
+                    "online": true,
+                    "body": "{\"cpu\":100,\"memory\":0,\"temperature\":1}"
+                  },
+                  {
+                    "id": "y",
+                    "wait": 0,
+                    "online": true,
+                    "body": "{\"cpu\":1,\"memory\":1,\"temperature\":105}"
+                  }
+                ]
+              },
+              "expected": "z OK\nA INVALID\nx WARN\ny WARN\nSummary: OK=1 WARN=2 OFFLINE=0 INVALID=1"
+            },
+            {
+              "name": "空清单",
+              "input": {
+                "devices": []
+              },
+              "expected": "Summary: OK=0 WARN=0 OFFLINE=0 INVALID=0"
+            },
+            {
+              "name": "缺省温度和离线",
+              "input": {
+                "devices": [
+                  {
+                    "id": "x",
+                    "wait": 1,
+                    "online": true,
+                    "body": "{\"cpu\":0,\"memory\":0,\"temperature\":70}"
+                  },
+                  {
+                    "id": "y",
+                    "wait": 2,
+                    "online": false,
+                    "body": "{\"cpu\":11,\"memory\":23,\"temperature\":95}"
+                  },
+                  {
+                    "id": "z",
+                    "wait": 3,
+                    "online": true,
+                    "body": "{\"cpu\":0,\"memory\":0,\"temperature\":0}"
+                  }
+                ]
+              },
+              "expected": "x WARN\ny OFFLINE\nz OK\nSummary: OK=1 WARN=1 OFFLINE=1 INVALID=0"
+            },
+            {
+              "name": "字段缺失和异常累计",
+              "input": {
+                "limit": 80,
+                "devices": [
+                  {
+                    "id": "u",
+                    "wait": 0,
+                    "online": true,
+                    "body": "{\"cpu\":52,\"memory\":30}"
+                  },
+                  {
+                    "id": "v",
+                    "wait": 0,
+                    "online": true,
+                    "body": "{\"cpu\":99,\"memory\":99,\"temperature\":90}"
+                  },
+                  {
+                    "id": "w",
+                    "wait": 0,
+                    "online": true,
+                    "body": "{\"cpu\":2,\"memory\":-1,\"temperature\":71}"
+                  },
+                  {
+                    "id": "n",
+                    "wait": 0,
+                    "online": true,
+                    "body": "{\"cpu\":1,\"memory\":15,\"temperature\":null}"
+                  }
+                ]
+              },
+              "expected": "u INVALID\nv WARN\nw INVALID\nn INVALID\nSummary: OK=0 WARN=1 OFFLINE=0 INVALID=3"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

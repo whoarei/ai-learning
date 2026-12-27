@@ -1,0 +1,20 @@
+{
+  "score": 100,
+  "passed": 6,
+  "verdict": "pass",
+  "evidence": [
+    {
+      "criterion": "R1",
+      "observation": "开启条件是 >= 70，解除条件是 < 65。65 时保持告警，持续高温不重复上报。"
+    },
+    {
+      "criterion": "R2",
+      "observation": "每台设备首次出现才创建闭包。A、B、A 的交错例子足以区分共享状态和独立绑定，还正确说明了类方法接收者与 bind。"
+    },
+    {
+      "criterion": "R3",
+      "observation": "Map 能容纳 constructor 和 __proto__ 这两个编号。只在 HOT 和 OK 的状态转换上改计数，空输入和恢复后再次告警也都正确。"
+    }
+  ],
+  "suggestion": "通过。若后续有设备永久离线，可以给 Map 加一个明确的注销操作，并考虑注销前处于告警状态时如何维护 active。"
+}

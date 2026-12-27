@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="apricot" data-document-id="learning-studio-architecture">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>AI 学习系统架构设计草案</title>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      try {
+        const key = 'rtd-html-docs:theme:' + (root.dataset.documentId || location.pathname);
+        const saved = localStorage.getItem(key);
+        if (["classic","slate","forest","sky","mint","yellow","pink","apricot","lavender","dark"].includes(saved)) root.dataset.theme = saved;
+      } catch (_) { /* Reading and switching still work when storage is blocked. */ }
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #404040;
+      --muted: #737373;
+      --paper: #edf0f2;
+      --white: #fcfcfc;
+      --line: #e1e4e5;
+      --accent: #2980b9;
+      --accent-hover: #205f88;
+      --accent-soft: #e7f2fa;
+      --accent-ink: #25668f;
+      --accent-line: #c7ddeb;
+      --accent-edge: #6ab0de;
+      --amber: #916413;
+      --sand: #ffedcc;
+      --warning-line: #f0b37e;
+      --surface: #f3f6f6;
+      --surface-strong: #e8ecec;
+      --surface-raised: #fff;
+      --surface-subtle: #f8fafa;
+      --surface-neutral: #ededed;
+      --ink-soft: #555;
+      --ink-secondary: #626262;
+      --code-ink: #a33b31;
+      --selection: #b9d8ee;
+      --selection-ink: #253847;
+      --focus: #55a5d9;
+      --nav: #343131;
+      --nav-text: #d9d9d9;
+      --nav-hover: #4e4a4a;
+      --nav-active: #e3e3e3;
+      --nav-active-ink: #404040;
+      --nav-number: #b0adad;
+      --nav-active-number: #616161;
+      --nav-foot: #272525;
+      --nav-muted: #b3b3b3;
+      --nav-scrollbar: #686464;
+      --brand-bg: var(--accent);
+      --brand-ink: #fff;
+      --theme-swatch: var(--accent);
+      --nav-hover-ink: #fff;
+      --brand-sub: #e3eff7;
+      --button-bg: var(--accent);
+      --button-hover: var(--accent-hover);
+      --button-border: #2472a4;
+      --button-shadow: #1c5d87;
+      --select-bg: #383636;
+      --select-border: #777171;
+      --diagram-response: #42765f;
+      --diagram-muted: #666666;
+      --diagram-line: #d4dada;
+      --diagram-soft-line: #d5dada;
+      --diagram-accent-line: #b9d5e8;
+      --diagram-warning: #a66b25;
+      --diagram-warning-bg: #fff7e9;
+      --diagram-warning-line: #e8d2aa;
+      --diagram-extension: #766285;
+      --diagram-extension-bg: #f5f0f7;
+      --diagram-extension-line: #cdbed5;
+      --mono: SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      --heading: Georgia, "Times New Roman", "Noto Serif CJK SC", "Microsoft YaHei", serif;
+    }
+
+    @media all {
+      :root[data-theme="slate"] {
+        --paper: #e9edf0;
+        --white: #fafbfc;
+        --line: #dce2e7;
+        --accent: #52677b;
+        --accent-hover: #3d5062;
+        --accent-soft: #eaf0f5;
+        --accent-ink: #40596f;
+        --accent-line: #ccd8e3;
+        --accent-edge: #8aa2b7;
+        --surface: #f0f3f6;
+        --surface-strong: #e4e9ee;
+        --surface-subtle: #f6f8fa;
+        --nav: #2c333b;
+        --nav-hover: #3c4752;
+        --nav-active: #e2e8ee;
+        --nav-foot: #222830;
+        --nav-scrollbar: #657484;
+        --nav-number: #a7b7c5;
+        --brand-sub: #e4eaf0;
+        --focus: #a4bdd3;
+        --button-border: #475e72;
+        --button-shadow: #374c5e;
+        --select-bg: #303a44;
+        --select-border: #6b7c8c;
+        --selection: #cad9e6;
+        --diagram-response: #426f70;
+        --diagram-accent-line: #c2d0dd;
+      }
+      :root[data-theme="forest"] {
+        --paper: #ebf0ed;
+        --white: #fcfdfb;
+        --line: #dce5df;
+        --accent: #26735b;
+        --accent-hover: #19553f;
+        --accent-soft: #eaf4ee;
+        --accent-ink: #256148;
+        --accent-line: #c4ddce;
+        --accent-edge: #72aa8f;
+        --surface: #f0f5f1;
+        --surface-strong: #e3ece6;
+        --surface-subtle: #f7faf7;
+        --nav: #293a33;
+        --nav-hover: #3b5146;
+        --nav-active: #e2ece6;
+        --nav-foot: #213029;
+        --nav-scrollbar: #637e6f;
+        --nav-number: #a8bfb1;
+        --brand-sub: #e2f1e9;
+        --focus: #9bceb4;
+        --button-border: #21654e;
+        --button-shadow: #164c39;
+        --select-bg: #2e4237;
+        --select-border: #6c8b7a;
+        --selection: #c5e4d2;
+        --selection-ink: #244736;
+        --diagram-response: #466ba0;
+        --diagram-accent-line: #bcd9c7;
+      }
+      :root[data-theme="sky"] {
+        --theme-swatch: #3566f0;
+        --paper: #f7f9fe;
+        --white: #fefeff;
+        --line: #dfe7fd;
+        --accent: #3566f0;
+        --accent-hover: #2347b5;
+        --accent-soft: #f3f6fe;
+        --accent-ink: #3566f0;
+        --accent-line: #d3ddfc;
+        --accent-edge: #688cf4;
+        --surface: #f9faff;
+        --surface-strong: #eff3fe;
+        --surface-subtle: #fcfdff;
+        --surface-neutral: #f1f4fe;
+        --selection: #c2d1fb;
+        --selection-ink: #29456e;
+        --focus: #3566f0;
+        --nav: #f6f8fe;
+        --nav-text: #29456e;
+        --nav-hover: #e9eefd;
+        --nav-hover-ink: #29456e;
+        --nav-active: #d7e0fc;
+        --nav-active-ink: #29456e;
+        --nav-number: #536781;
+        --nav-active-number: #29456e;
+        --nav-foot: #eff3fe;
+        --nav-muted: #536781;
+        --nav-scrollbar: #b2c5f9;
+        --brand-bg: #3566f0;
+        --brand-ink: #ffffff;
+        --brand-sub: #ffffff;
+        --button-bg: #3566f0;
+        --button-hover: #2347b5;
+        --button-border: #2347b5;
+        --button-shadow: #2347b5;
+        --select-bg: #fff;
+        --select-border: #a4baf8;
+        --diagram-response: #32785f;
+        --diagram-accent-line: #becefa;
+      }
+      :root[data-theme="mint"] {
+        --theme-swatch: #04bb9f;
+        --paper: #f5fcfb;
+        --white: #feffff;
+        --line: #d7f4f0;
+        --accent: #087b69;
+        --accent-hover: #075b4e;
+        --accent-soft: #f0fbf9;
+        --accent-ink: #087b69;
+        --accent-line: #c8f0ea;
+        --accent-edge: #43ccb7;
+        --surface: #f7fdfc;
+        --surface-strong: #ebfaf7;
+        --surface-subtle: #fbfefe;
+        --surface-neutral: #edfaf8;
+        --selection: #b4ebe2;
+        --selection-ink: #285b50;
+        --focus: #087b69;
+        --nav: #f4fcfb;
+        --nav-text: #285b50;
+        --nav-hover: #e3f8f4;
+        --nav-hover-ink: #285b50;
+        --nav-active: #cdf1ec;
+        --nav-active-ink: #285b50;
+        --nav-number: #4f6c62;
+        --nav-active-number: #285b50;
+        --nav-foot: #ebfaf7;
+        --nav-muted: #4f6c62;
+        --nav-scrollbar: #a0e5db;
+        --brand-bg: #04bb9f;
+        --brand-ink: #073d32;
+        --brand-sub: #073d32;
+        --button-bg: #087b69;
+        --button-hover: #075b4e;
+        --button-border: #075b4e;
+        --button-shadow: #075b4e;
+        --select-bg: #fff;
+        --select-border: #8ee0d4;
+        --diagram-response: #466fa0;
+        --diagram-accent-line: #afe9e0;
+      }
+      :root[data-theme="yellow"] {
+        --theme-swatch: #ffcc38;
+        --paper: #fffdf7;
+        --white: #fffffe;
+        --line: #fff7df;
+        --accent: #80610b;
+        --accent-hover: #624907;
+        --accent-soft: #fffcf3;
+        --accent-ink: #80610b;
+        --accent-line: #fff4d3;
+        --accent-edge: #ffd96a;
+        --surface: #fffdf9;
+        --surface-strong: #fffbef;
+        --surface-subtle: #fffefc;
+        --surface-neutral: #fffbf1;
+        --selection: #fff0c3;
+        --selection-ink: #66531e;
+        --focus: #80610b;
+        --nav: #fffdf6;
+        --nav-text: #66531e;
+        --nav-hover: #fff9e9;
+        --nav-hover-ink: #66531e;
+        --nav-active: #fff5d7;
+        --nav-active-ink: #66531e;
+        --nav-number: #73663f;
+        --nav-active-number: #66531e;
+        --nav-foot: #fffbef;
+        --nav-muted: #73663f;
+        --nav-scrollbar: #ffecb3;
+        --brand-bg: #ffcc38;
+        --brand-ink: #4d3c06;
+        --brand-sub: #4d3c06;
+        --button-bg: #80610b;
+        --button-hover: #624907;
+        --button-border: #624907;
+        --button-shadow: #624907;
+        --select-bg: #fff;
+        --select-border: #ffe8a5;
+        --diagram-response: #327b85;
+        --diagram-accent-line: #ffefbf;
+      }
+      :root[data-theme="pink"] {
+        --theme-swatch: #fa70ab;
+        --paper: #fff9fc;
+        --white: #fffeff;
+        --line: #fee8f2;
+        --accent: #a33363;
+        --accent-hover: #7e254b;
+        --accent-soft: #fff6fa;
+        --accent-ink: #a33363;
+        --accent-line: #fee0ed;
+        --accent-edge: #fb94c0;
+        --surface: #fffbfc;
+        --surface-strong: #fff4f8;
+        --surface-subtle: #fffdfe;
+        --surface-neutral: #fff5f9;
+        --selection: #fed4e6;
+        --selection-ink: #70364e;
+        --focus: #a33363;
+        --nav: #fff9fb;
+        --nav-text: #70364e;
+        --nav-hover: #feeff6;
+        --nav-hover-ink: #70364e;
+        --nav-active: #fee2ee;
+        --nav-active-ink: #70364e;
+        --nav-number: #785868;
+        --nav-active-number: #70364e;
+        --nav-foot: #fff4f8;
+        --nav-muted: #785868;
+        --nav-scrollbar: #fdc9df;
+        --brand-bg: #fa70ab;
+        --brand-ink: #42152b;
+        --brand-sub: #42152b;
+        --button-bg: #a33363;
+        --button-hover: #7e254b;
+        --button-border: #7e254b;
+        --button-shadow: #7e254b;
+        --select-bg: #fff;
+        --select-border: #fdbfd9;
+        --diagram-response: #347b6d;
+        --diagram-accent-line: #fdd1e4;
+      }
+      :root[data-theme="apricot"] {
+        --theme-swatch: #ff8066;
+        --paper: #fffaf9;
+        --white: #fffefe;
+        --line: #ffebe7;
+        --accent: #a8442d;
+        --accent-hover: #80301f;
+        --accent-soft: #fff7f6;
+        --accent-ink: #a8442d;
+        --accent-line: #ffe3dd;
+        --accent-edge: #ffa08c;
+        --surface: #fffbfa;
+        --surface-strong: #fff5f3;
+        --surface-subtle: #fffdfd;
+        --surface-neutral: #fff6f4;
+        --selection: #ffd9d1;
+        --selection-ink: #743e2f;
+        --focus: #a8442d;
+        --nav: #fff9f8;
+        --nav-text: #743e2f;
+        --nav-hover: #fff1ee;
+        --nav-hover-ink: #743e2f;
+        --nav-active: #ffe6e0;
+        --nav-active-ink: #743e2f;
+        --nav-number: #795c52;
+        --nav-active-number: #743e2f;
+        --nav-foot: #fff5f3;
+        --nav-muted: #795c52;
+        --nav-scrollbar: #ffcfc5;
+        --brand-bg: #ff8066;
+        --brand-ink: #542114;
+        --brand-sub: #542114;
+        --button-bg: #a8442d;
+        --button-hover: #80301f;
+        --button-border: #80301f;
+        --button-shadow: #80301f;
+        --select-bg: #fff;
+        --select-border: #ffc6ba;
+        --diagram-response: #327b85;
+        --diagram-accent-line: #ffd6ce;
+      }
+      :root[data-theme="lavender"] {
+        --theme-swatch: #a25bff;
+        --paper: #fbf8ff;
+        --white: #fffeff;
+        --line: #f0e5ff;
+        --accent: #7840c0;
+        --accent-hover: #5c2c99;
+        --accent-soft: #f9f5ff;
+        --accent-ink: #7840c0;
+        --accent-line: #ebdbff;
+        --accent-edge: #b984ff;
+        --surface: #fcfaff;
+        --surface-strong: #f8f2ff;
+        --surface-subtle: #fefdff;
+        --surface-neutral: #f8f4ff;
+        --selection: #e3ceff;
+        --selection-ink: #5c3a7b;
+        --focus: #7840c0;
+        --nav: #fbf8ff;
+        --nav-text: #5c3a7b;
+        --nav-hover: #f5edff;
+        --nav-hover-ink: #5c3a7b;
+        --nav-active: #ecdeff;
+        --nav-active-ink: #5c3a7b;
+        --nav-number: #6b587f;
+        --nav-active-number: #5c3a7b;
+        --nav-foot: #f8f2ff;
+        --nav-muted: #6b587f;
+        --nav-scrollbar: #dcc1ff;
+        --brand-bg: #a25bff;
+        --brand-ink: #241033;
+        --brand-sub: #241033;
+        --button-bg: #7840c0;
+        --button-hover: #5c2c99;
+        --button-border: #5c2c99;
+        --button-shadow: #5c2c99;
+        --select-bg: #fff;
+        --select-border: #d5b5ff;
+        --diagram-response: #347b6d;
+        --diagram-accent-line: #e1cbff;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --ink: #dbe2eb;
+        --muted: #acb7c6;
+        --paper: #121820;
+        --white: #1c2530;
+        --line: #3c4a5c;
+        --accent: #8fc5ed;
+        --accent-hover: #b6def8;
+        --accent-soft: #243c50;
+        --accent-ink: #a8d6f5;
+        --accent-line: #476781;
+        --accent-edge: #598fba;
+        --amber: #f1ce91;
+        --sand: #3e3323;
+        --warning-line: #b88c50;
+        --surface: #232f3d;
+        --surface-strong: #2d3b4c;
+        --surface-raised: #1c2530;
+        --surface-subtle: #202c39;
+        --surface-neutral: #334153;
+        --ink-soft: #c2ccd9;
+        --ink-secondary: #bac7d7;
+        --code-ink: #f2b5a8;
+        --selection: #3c6380;
+        --selection-ink: #fff;
+        --focus: #8fc5ed;
+        --nav: #17212c;
+        --nav-text: #d0dbe6;
+        --nav-hover: #2a3b4e;
+        --nav-active: #304a63;
+        --nav-active-ink: #f1f5fa;
+        --nav-number: #9eafc2;
+        --nav-active-number: #c7d6e5;
+        --nav-foot: #101923;
+        --nav-muted: #aab8c9;
+        --nav-scrollbar: #4e6279;
+        --brand-bg: #23445f;
+        --brand-sub: #d1e1ee;
+        --button-bg: #27668f;
+        --button-hover: #3078a6;
+        --button-border: #397fae;
+        --button-shadow: #19466a;
+        --select-bg: #243448;
+        --select-border: #5a7089;
+        --diagram-response: #99c7a9;
+        --diagram-muted: #b5c2d0;
+        --diagram-line: #495b70;
+        --diagram-soft-line: #495b70;
+        --diagram-accent-line: #52789a;
+        --diagram-warning: #e3bd7e;
+        --diagram-warning-bg: #3b3226;
+        --diagram-warning-line: #8f7852;
+        --diagram-extension: #c2b2dc;
+        --diagram-extension-bg: #322d42;
+        --diagram-extension-line: #78668e;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 28px; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.75 "Segoe UI", "Helvetica Neue", Arial, "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: var(--selection); color: var(--selection-ink); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); text-decoration: underline; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible, a:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    /* A classic documentation sidebar, with export always available below it. */
+    .shell { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--nav);
+      color: var(--nav-text);
+    }
+    .sidebar-header { flex-shrink: 0; padding: 28px 22px 24px; background: var(--brand-bg); text-align: center; }
+    .brand { font: 700 21px/1.4 "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--brand-ink); }
+    .brand span { color: var(--brand-ink); }
+    .brand svg { width: 17px; height: 17px; vertical-align: -2px; margin-right: 8px; }
+    .sidebar .sub { font-size: 12px; color: var(--brand-sub); margin: 10px 0 0; }
+    .sidebar nav { flex: 1; min-height: 0; padding: 16px 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--nav-scrollbar) transparent; }
+    .sidebar nav::before { content: "文档目录"; display: block; padding: 0 24px 10px; color: var(--focus); font-size: 13px; font-weight: 700; }
+    .sidebar nav a {
+      display: block;
+      color: var(--nav-text);
+      text-decoration: none;
+      padding: 9px 24px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .sidebar nav a:hover { color: var(--nav-hover-ink); background: var(--nav-hover); }
+    .sidebar nav a.active { color: var(--nav-active-ink); background: var(--nav-active); font-weight: 700; }
+    .sidebar nav span { font: 11px var(--mono); color: var(--nav-number); margin-right: 10px; }
+    .sidebar nav a.active span { color: var(--nav-active-number); }
+    .sidebar .foot { flex-shrink: 0; background: var(--nav-foot); padding: 17px 24px 20px; font-size: 11px; line-height: 1.9; color: var(--nav-muted); }
+    .sidebar button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: var(--button-bg);
+      border: 1px solid var(--button-border);
+      border-bottom: 2px solid var(--button-shadow);
+      color: white;
+      border-radius: 2px;
+      padding: 8px 12px;
+      margin-top: 13px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .sidebar button:hover { background: var(--button-hover); }
+    .sidebar button svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+
+    .theme-control { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .theme-control[hidden] { display: none; }
+    .theme-control label { flex-shrink: 0; font-size: 12px; color: var(--nav-text); }
+    .theme-control label::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--theme-swatch); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+    .theme-control select {
+      min-width: 0;
+      flex: 1;
+      font: 12px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--select-bg);
+      color: var(--nav-text);
+      border: 1px solid var(--select-border);
+      border-radius: 2px;
+      padding: 7px 8px;
+      cursor: pointer;
+    }
+    .theme-control select:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+    main { min-width: 0; max-width: 1100px; width: 100%; padding: 30px 48px 64px; margin: 0; background: var(--white); }
+    .eyebrow { font: 12px/1.6 var(--mono); color: var(--muted); padding-bottom: 22px; margin-bottom: 26px; border-bottom: 1px solid var(--line); }
+    .hero { padding: 0 0 24px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+    .hero h1 { font: 700 30px/1.45 var(--heading); letter-spacing: -.4px; margin: 0 0 22px; color: var(--ink); }
+    .hero h1 br { display: none; }
+    .hero .lead { font-size: 16px; line-height: 1.85; color: var(--ink); }
+    .chips { display: flex; gap: 7px; flex-wrap: wrap; margin: 20px 0; }
+    .chip { font: 11px/1.6 var(--mono); padding: 3px 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-secondary); }
+    .chip.green { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent-line); }
+    .section { margin: 30px 0 44px; scroll-margin-top: 28px; }
+    .section-head { display: flex; align-items: baseline; gap: 11px; margin-bottom: 22px; }
+    .section-num { font: 700 14px var(--mono); color: var(--muted); }
+    h2 { font: 700 25px/1.4 var(--heading); margin: 0; color: var(--ink); }
+    h3 { font: 700 20px/1.5 var(--heading); margin: 26px 0 14px; }
+    h4 { font-size: 17px; margin: 22px 0 12px; }
+    p { margin: 12px 0 18px; }
+    strong { font-weight: 650; }
+    ul, ol { padding-left: 24px; margin: 12px 0 20px; }
+    li { margin: 6px 0; }
+    li::marker { color: var(--ink); }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 20px 0 24px; }
+    .card { background: transparent; border-top: 2px solid var(--line); padding: 15px 0 0; }
+    .card h3 { margin: 0 0 10px; font-size: 17px; }
+    .card p { margin: 0; font-size: 14px; color: var(--ink-soft); }
+    .callout { padding: 14px 18px; border: 0; border-top: 4px solid var(--accent-edge); background: var(--accent-soft); margin: 22px 0; }
+    .callout.amber { border-top-color: var(--warning-line); background: var(--sand); }
+    .callout p { margin: 3px 0; }
+    .small, .caption { font-size: 13px; color: var(--muted); }
+    .caption { margin: 10px 0 20px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); background: var(--surface-raised); margin: 18px 0 24px; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.75; }
+    th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); }
+    th { font-size: 13px; font-weight: 700; background: var(--surface-strong); color: var(--ink); }
+    tr:last-child td { border-bottom: 0; }
+    th:last-child, td:last-child { border-right: 0; }
+    tbody tr:nth-child(even) { background: var(--surface); }
+    td:first-child { font-weight: 550; }
+    code { font: .85em/1.5 var(--mono); background: var(--surface-raised); color: var(--code-ink); border: 1px solid var(--line); padding: 2px 5px; overflow-wrap: anywhere; }
+    pre { font: 12px/1.75 var(--mono); background: var(--surface); color: var(--ink); border: 1px solid var(--line); padding: 16px; overflow: auto; margin: 16px 0 24px; tab-size: 2; }
+    pre code { font: inherit; background: none; border: 0; padding: 0; color: inherit; overflow-wrap: normal; }
+    .tag { display: inline-block; background: var(--accent-soft); color: var(--accent-ink); padding: 1px 6px; font-size: 12px; white-space: nowrap; }
+    .tag.gray { background: var(--surface-neutral); color: var(--ink-secondary); }
+    .tag.amber { background: var(--sand); color: var(--amber); }
+    figure { margin: 22px 0; }
+    .diagram { border: 1px solid var(--line); overflow: auto; background: var(--surface-raised); padding: 14px; }
+    .diagram svg { display: block; width: 100%; min-width: 750px; height: auto; }
+    .architecture-diagram { padding: 10px; }
+    .architecture-diagram svg { min-width: 1080px; }
+    .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 22px 0; }
+    .step { border: 1px solid var(--line); padding: 16px; background: var(--surface); font-size: 13px; }
+    .step b { display: block; font: 12px var(--mono); color: var(--accent); margin-bottom: 8px; }
+    .step strong { display: block; font-size: 15px; }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .two-col > * { min-width: 0; }
+    .formula { background: var(--surface); border: 1px solid var(--line); padding: 16px 18px; font: 13px/1.9 var(--mono); overflow: auto; }
+    details { border: 1px solid var(--line); background: var(--surface-subtle); margin: 16px 0; padding: 0 16px; }
+    summary { cursor: pointer; padding: 13px 0; font-size: 14px; font-weight: 600; }
+    summary::marker { color: var(--accent); }
+    details[open] { padding-bottom: 16px; }
+    details pre { margin-bottom: 0; }
+    .milestone { display: grid; grid-template-columns: 55px 1fr; border-bottom: 1px solid var(--line); gap: 14px; padding: 20px 0; }
+    .milestone .id { font: 18px var(--mono); color: var(--accent); }
+    .milestone h3 { margin: 0 0 8px; }
+    .milestone p { margin: 0; font-size: 14px; }
+    .refs li { font-size: 14px; margin-bottom: 14px; }
+    .footer { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 22px; font-size: 12px; color: var(--muted); }
+    .nowrap { white-space: nowrap; }
+
+    @media (max-width: 1100px) {
+      .shell { grid-template-columns: 260px minmax(0, 1fr); }
+      .sidebar nav a { padding: 9px 20px; font-size: 13px; }
+      .sidebar nav::before { padding-left: 20px; }
+      .sidebar .foot { padding-left: 20px; padding-right: 20px; }
+      main { padding: 28px 30px 56px; }
+      .cards { grid-template-columns: 1fr; gap: 16px; }
+      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .shell { display: block; }
+      .sidebar { position: relative; height: auto; }
+      .sidebar-header { padding: 17px 20px 16px; text-align: left; }
+      .brand { font-size: 20px; }
+      .sidebar .sub { margin-top: 5px; }
+      .sidebar nav { display: flex; flex: none; overflow-x: auto; gap: 0; padding: 10px 12px; }
+      .sidebar nav::before { display: none; }
+      .sidebar nav a { flex-shrink: 0; white-space: nowrap; padding: 8px 10px; font-size: 12px; }
+      .sidebar .foot { display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px; padding: 10px 20px 13px; font-size: 10px; }
+      .theme-control { flex-basis: 100%; margin-bottom: 10px; }
+      .sidebar button { width: auto; margin-top: 8px; padding: 7px 11px; font-size: 12px; }
+      main { padding: 24px 20px 46px; }
+      .eyebrow { font-size: 10px; padding-bottom: 17px; margin-bottom: 22px; }
+      .hero h1 { font-size: 26px; }
+      .hero h1 br { display: initial; }
+      .hero .lead { font-size: 16px; }
+      .two-col { grid-template-columns: 1fr; }
+      .section { margin-bottom: 38px; }
+      .section-head { gap: 9px; }
+      .section-num { font-size: 12px; }
+      h2 { font-size: 22px; }
+      th, td { padding: 9px 10px; min-width: 110px; }
+      .chips { gap: 6px; }
+      .chip { font-size: 10px; }
+      .steps { grid-template-columns: 1fr; }
+      pre { padding: 13px; font-size: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+    @media print {
+      @page { size: A4; margin: 16mm 14mm; }
+      html { scroll-behavior: auto; background: var(--white); }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: var(--white); font-size: 10pt; line-height: 1.65; }
+      .shell { display: block; }
+      .sidebar { display: none; }
+      main { max-width: none; padding: 0; background: var(--white); }
+      .eyebrow { margin-bottom: 20px; padding-bottom: 14px; }
+      .hero h1 { font-size: 23pt; }
+      .hero .lead { font-size: 11pt; }
+      .section { margin: 22px 0 28px; }
+      .section-head { break-after: avoid; }
+      h2 { font-size: 17pt; }
+      h3 { font-size: 12pt; break-after: avoid; }
+      .cards { grid-template-columns: repeat(3, 1fr); }
+      .card, .callout, .milestone, .step { break-inside: avoid; }
+      .steps { break-inside: avoid; }
+      table { font-size: 9pt; }
+      thead { display: table-header-group; }
+      tr { break-inside: avoid; }
+      .table-wrap { overflow: visible; }
+      th, td { padding: 7px 9px; min-width: 0; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8pt; break-inside: auto; }
+      .diagram { overflow: visible; padding: 8px; break-inside: avoid; }
+      .diagram svg, .architecture-diagram svg { min-width: 0; }
+      figure { break-inside: avoid; }
+      .architecture-diagram { padding: 3px; }
+      .chip { font-size: 8pt; }
+      a { color: var(--accent); text-decoration: none; }
+      details { break-inside: auto; }
+      .caption, .small { font-size: 9pt; }
+      button { display: none; }
+      .footer { font-size: 8pt; }
+    }
+  
+    .brand { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">Learning Studio</div>
+      <div class="sub">AI 学习系统 · 技术设计</div>
+    </div>
+    <nav aria-label="文档目录">
+      <a href="#architecture"><span>01</span>总体架构</a>
+      <a href="#workflow"><span>02</span>一次作业怎样完成</a>
+      <a href="#components"><span>03</span>模块与调用边界</a>
+      <a href="#mcp-tools"><span>04</span>面向 AI 的 MCP 工具</a>
+      <a href="#state"><span>05</span>数据模型与进度规则</a>
+      <a href="#storage"><span>06</span>本地存储与故障恢复</a>
+      <a href="#sandbox"><span>07</span>代码执行与授权</a>
+      <a href="#acceptance"><span>08</span>首版验收与开发顺序</a>
+    </nav>
+    <div class="foot">
+      <div class="theme-control" hidden><label for="theme-select">文档配色</label><select id="theme-select"><optgroup label="经典配色"><option value="classic">经典蓝</option><option value="slate">石墨灰</option><option value="forest">森林绿</option></optgroup><optgroup label="亮色配色"><option value="sky">蓝色 · 亮色</option><option value="mint">绿色 · 亮色</option><option value="yellow">黄色 · 亮色</option><option value="pink">粉色 · 亮色</option><option value="apricot" selected>橙色 · 默认</option><option value="lavender">紫色 · 亮色</option></optgroup><optgroup label="深色配色"><option value="dark">深色</option></optgroup></select></div>
+      单文件 HTML · 支持离线阅读
+      <button type="button" id="print-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7zM17 11h.01"/></svg>打印 / 保存 PDF</button>
+    </div>
+  </aside>
+  <main>
+    <header class="hero">
+      <div class="eyebrow">架构草案　/　Tauri 桌面端　+　本地 MCP</div>
+      <h1>AI 学习系统架构设计草案</h1>
+      <p class="lead">本文保留设计阶段的选型比较。Windows 首版已经实现，最终接口与运行限制以<a href="./docs/%E8%AF%A6%E7%BB%86%E8%AE%BE%E8%AE%A1.md">详细设计</a>和<a href="./docs/%E9%AA%8C%E6%94%B6%E6%8A%A5%E5%91%8A.md">验收报告</a>为准。</p>
+<p><strong>Learning Studio（暂名）</strong> 的桌面端确定使用 Tauri，AI 接入优先采用本地 MCP。建议两个入口共用一套 Rust 业务逻辑和一份 SQLite 数据库，另用受限进程运行练习代码。</p>
+<p>第一条验收路径是让 AI 创建 JavaScript 第一课，学习者在本机完成 <code>device.js</code>，再由 AI 读取这次提交并把评语写回客户端。全程无需来回传递文件。</p>
+
+    </header>
+    <section class="section" id="architecture">
+      <div class="section-head"><span class="section-num">01</span><h2>总体架构</h2></div>
+<figure><div class="diagram" role="region" aria-label="桌面与 AI 共用学习核心，窄屏可横向滚动" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 330" role="img" aria-labelledby="sys-title sys-desc" font-family="Segoe UI,Microsoft YaHei,system-ui,sans-serif"><title id="sys-title">桌面与 AI 共用学习核心</title><desc id="sys-desc">Tauri 界面通过桌面后端执行学习任务，AI 客户端按需启动 MCP 服务。两个进程复用同一套规则，写入同一数据库。只有桌面端能启动受限 JS 运行器。</desc><defs><marker id="sys-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="var(--diagram-muted, #666)"/></marker><marker id="sys-db" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="var(--diagram-response, #347b6d)"/></marker></defs><text x="119" y="30" text-anchor="middle" font-size="15" font-weight="650" fill="var(--accent, #a8442d)">操作入口</text><text x="466" y="30" text-anchor="middle" font-size="15" font-weight="650" fill="var(--accent, #a8442d)">共用 Rust 核心</text><text x="816" y="30" text-anchor="middle" font-size="15" font-weight="650" fill="var(--accent, #a8442d)">本地资源</text><rect x="12" y="52" width="214" height="92" fill="var(--surface-subtle, #fff6f4)" stroke="var(--diagram-line, #d4dada)" stroke-width="1.4" rx="10"/><text x="119" y="90" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink, #404040)">Tauri 界面</text><text x="119" y="118" text-anchor="middle" font-size="14.7" font-weight="400" fill="var(--ink-soft, #555)">学习者阅读、试跑和提交</text><rect x="12" y="222" width="214" height="92" fill="var(--surface-subtle, #fff6f4)" stroke="var(--diagram-line, #d4dada)" stroke-width="1.4" rx="10"/><text x="119" y="260" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink, #404040)">AI 客户端</text><text x="119" y="288" text-anchor="middle" font-size="14.7" font-weight="400" fill="var(--ink-soft, #555)">备课、查阅作业和评估</text><rect x="348" y="52" width="236" height="92" fill="var(--accent-soft, #fff3ef)" stroke="var(--diagram-accent-line, #ffd6ce)" stroke-width="1.4" rx="10"/><text x="466" y="90" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink, #404040)">桌面后端</text><text x="466" y="118" text-anchor="middle" font-size="14.7" font-weight="400" fill="var(--ink-soft, #555)">管理草稿、运行和提交</text><rect x="348" y="222" width="236" height="92" fill="var(--accent-soft, #fff3ef)" stroke="var(--diagram-accent-line, #ffd6ce)" stroke-width="1.4" rx="10"/><text x="466" y="260" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink, #404040)">MCP 服务</text><text x="466" y="288" text-anchor="middle" font-size="14.7" font-weight="400" fill="var(--ink-soft, #555)">按授权范围调用教学工具</text><rect x="706" y="52" width="220" height="92" fill="var(--diagram-warning-bg, #fff7e9)" stroke="var(--diagram-warning-line, #e8d2aa)" stroke-width="1.4" rx="10"/><text x="816" y="90" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink, #404040)">JS 运行器</text><text x="816" y="118" text-anchor="middle" font-size="14.7" font-weight="400" fill="var(--ink-soft, #555)">受限执行 · 按次启动</text><rect x="706" y="222" width="220" height="92" fill="var(--diagram-extension-bg, #f5f0f7)" stroke="var(--diagram-extension-line, #cdbed5)" stroke-width="1.4" rx="10"/><text x="816" y="260" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink, #404040)">SQLite 数据库</text><text x="816" y="288" text-anchor="middle" font-size="14.7" font-weight="400" fill="var(--ink-soft, #555)">课程、学习记录与评估</text><path fill="none" stroke="var(--diagram-muted, #666)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M226 98 H344"  marker-end="url(#sys-arrow)"/><text x="286" y="85" text-anchor="middle" font-size="14.5" font-weight="500" fill="var(--ink-soft, #555)">业务命令</text><path fill="none" stroke="var(--diagram-muted, #666)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M226 268 H344"  marker-end="url(#sys-arrow)"/><text x="286" y="255" text-anchor="middle" font-size="14.5" font-weight="550" fill="var(--ink-soft, #555)">MCP stdio</text><path fill="none" stroke="var(--diagram-muted, #666)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M584 98 H702"  marker-end="url(#sys-arrow)"/><text x="645" y="85" text-anchor="middle" font-size="14.5" font-weight="500" fill="var(--ink-soft, #555)">源码与输入</text><path fill="none" stroke="var(--diagram-response, #347b6d)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M584 268 H702"  marker-end="url(#sys-db)"/><text x="645" y="255" text-anchor="middle" font-size="14.5" font-weight="500" fill="var(--ink, #404040)">授权读写</text><path fill="none" stroke="var(--diagram-response, #347b6d)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M466 144 V172 Q466 184 478 184 H804 Q816 184 816 196 V218"  marker-end="url(#sys-db)"/><text x="645" y="173" text-anchor="middle" font-size="14.5" font-weight="500" fill="var(--ink, #404040)">本地读写</text></svg></div><figcaption class="caption">图 1　箭头表示调用方向。两个进程各自加载同一个 Rust 库，练习代码只在独立运行器中执行。</figcaption></figure>
+<p>桌面后端和 MCP 服务是两个本地进程，<strong>各自链接同一个 Rust 库</strong>。这个库负责检查权限、维护课程版本、记录提交和计算学习进度。它不需要单独启动，也不监听网络端口。</p>
+<p>首次打开桌面端时初始化数据并设置 AI 权限。之后，支持本地 <a href="https://modelcontextprotocol.io/specification/latest/basic/transports/stdio">MCP stdio</a> 的 AI 客户端可以按需启动服务。<strong>即使桌面窗口关闭，AI 仍可在授权范围内备课或批改。</strong> 关闭 AI 客户端后，已保存的课程、草稿和评语仍可离线使用。</p>
+<p><strong>首版建议先支持 Windows x64、单用户、单文件基础 JavaScript 和一章一份必交作业。</strong> 界面框架和代码编辑器可以独立选型。</p>
+
+    </section>
+
+    <section class="section" id="workflow">
+      <div class="section-head"><span class="section-num">02</span><h2>一次作业怎样完成</h2></div>
+<p>以 JavaScript 第一天的设备告警题为例。学习者只需在本地提交作业，再到支持 MCP 的 AI 客户端里说「请评估我刚提交的作业」。</p>
+<div class="table-wrap"><table><colgroup><col style="width:16%"><col style="width:13%"><col style="width:71%"></colgroup>
+<thead>
+<tr>
+<th>步骤</th>
+<th>发起方</th>
+<th>发生的事情</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 · 备课</td>
+<td>AI</td>
+<td>创建课程 C1 和章节 L1，写入教材、测验、设备输入、预期输出和验收标准，得到版本 R1。</td>
+</tr>
+<tr>
+<td>2 · 练习</td>
+<td>学习者</td>
+<td>打开 R1，编辑 <code>device.js</code>，在本机试跑。代码、答卷和解释自动保存为草稿。</td>
+</tr>
+<tr>
+<td>3 · 提交</td>
+<td>桌面端</td>
+<td>固定本次代码和答案，用 R1 的标准判题并重新测试，保存提交 S1。断网时也可完成。</td>
+</tr>
+<tr>
+<td>4 · 验收</td>
+<td>AI</td>
+<td>查询待评估列表，按 S1 读取当时的题目、标准、作答、代码和测试结果，写回有依据的结论。</td>
+</tr>
+<tr>
+<td>5 · 反馈</td>
+<td>桌面端</td>
+<td>展示通过情况及原因。通过时推荐下一章，需改进时保留原题和评语，允许修改后提交 S2。</td>
+</tr>
+</tbody></table></div>
+<div class="callout">
+<p><strong>提交作业和请求评估是两个动作。</strong> 点击提交不会自动调用云端模型。AI 暂时不可用时，作业保留为「待评估」。学习者可以继续阅读、修改草稿或稍后再请求批改。</p>
+</div>
+
+    </section>
+
+    <section class="section" id="components">
+      <div class="section-head"><span class="section-num">03</span><h2>模块与调用边界</h2></div>
+<div class="table-wrap"><table><colgroup><col style="width:19%"><col style="width:39%"><col style="width:42%"></colgroup>
+<thead>
+<tr>
+<th>模块</th>
+<th>负责</th>
+<th>边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>desktop</code></td>
+<td>Tauri 界面、草稿、运行控制、提交、反馈展示、授权设置</td>
+<td>WebView 只调用明确列出的业务命令，不接触数据库连接。</td>
+</tr>
+<tr>
+<td><code>mcp-server</code></td>
+<td>发现和调用教学工具、校验输入、转换错误</td>
+<td>不依赖窗口状态，不执行练习代码，不接收本地路径或任意命令。</td>
+</tr>
+<tr>
+<td><code>learning-core</code></td>
+<td>课程与修订、学习记录、提交与评估、进度推导、授权规则</td>
+<td>两个入口共用，不依赖 Tauri 或 MCP 的消息类型。</td>
+</tr>
+<tr>
+<td><code>storage</code></td>
+<td>SQLite 事务、约束、查询、迁移和备份</td>
+<td>首版将教材、代码、题目和报告存入数据库，避免文件与记录只写入一半。</td>
+</tr>
+<tr>
+<td><code>runner-js</code></td>
+<td>在受限环境中执行一份代码和一组输入，返回限长输出和退出原因</td>
+<td>不读取学习库、标准答案、私人笔记或 AI 配置，不能决定成绩。</td>
+</tr>
+</tbody></table></div>
+<p>建议使用一个 Rust 工作区，将业务核心和存储模块编译为库。桌面端、MCP 服务和运行器可随同一个安装包交付，按需分别启动。</p>
+<h3>两个入口如何保持一致</h3>
+<ul>
+<li><strong>素材只有一种格式。</strong> <code>LessonContentV1</code> 容纳 Markdown 教材、示例、题目、运行环境标识、声明式测试、评分规则。MCP 直接提交结构化内容，后续 ZIP 导入也经过相同校验。版本不支持时指出字段和支持范围。</li>
+<li><strong>使用同一套进度规则。</strong> 客户端和 MCP 调用同一个进度查询。AI 可以给出验收结论，但不能直接修改进度百分比、理论成绩或测试结果。</li>
+<li><strong>界面按需刷新。</strong> 桌面端完成本地写入后立即更新。窗口重新获得焦点或显示待评估页面时，用同一条观察连接比较 <a href="https://www.sqlite.org/pragma.html#pragma_data_version">SQLite 的 <code>data_version</code></a>，有外部提交再重查。刷新只合并已保存的记录，保留正在编辑的草稿。</li>
+</ul>
+
+    </section>
+
+    <section class="section" id="mcp-tools">
+      <div class="section-head"><span class="section-num">04</span><h2>面向 AI 的 MCP 工具</h2></div>
+<p>首版建议只提供五个 <a href="https://modelcontextprotocol.io/specification/latest/server/tools">MCP 教学工具</a>。AI 可以从空上下文开始，先查当前课程和待评估提交，再凭返回的编号完成后续操作。工具通过结构化输入输出传递数据，协议日志写入标准错误流。</p>
+<div class="table-wrap"><table><colgroup><col style="width:26%"><col style="width:29%"><col style="width:45%"></colgroup>
+<thead>
+<tr>
+<th>工具</th>
+<th>主要输入</th>
+<th>返回与约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>get_learning_context</code></td>
+<td>可选 <code>course_id</code>、<code>lesson_id</code></td>
+<td>默认只列授权课程、当前章节和待评估提交编号。指定章节后可取大纲、最新教材及版本号、学习版本和评估摘要。</td>
+</tr>
+<tr>
+<td><code>create_course</code></td>
+<td>标题、目标、章节大纲</td>
+<td>返回课程编号和各章节编号。需要预先授予新建课程权限。</td>
+</tr>
+<tr>
+<td><code>save_lesson</code></td>
+<td><code>lesson_id</code>、<code>base_revision</code>、<code>mode</code>、内容</td>
+<td>首次发布时 <code>base_revision</code> 为 <code>null</code>。<code>publish</code> 新建修订，<code>append_practice</code> 向指定版本追加独立练习，不改必交作业。</td>
+</tr>
+<tr>
+<td><code>get_submission</code></td>
+<td><code>submission_id</code></td>
+<td>返回该提交绑定的题目、验收标准、作答、解题说明、源码、测试结果和是否仍为当前提交。</td>
+</tr>
+<tr>
+<td><code>record_assessment</code></td>
+<td><code>submission_id</code>、<code>verdict</code>、逐项依据、建议</td>
+<td>返回评估编号和对应提交编号。只可评价已提交的作业，不能替学习者交作业。</td>
+</tr>
+</tbody></table></div>
+<p>新增的补习题有独立编号，关联教材修订。三个写入工具都带 <code>request_id</code>。相同授权范围、工具、请求编号和内容的重试返回第一次的记录编号。复用编号却改变内容时返回 <code>REQUEST_CONFLICT</code>。写入前重新核对权限，即使重试也不能绕过撤销授权。</p>
+<details><summary>示例 · 写回第一天的评估</summary>
+<p>下面是 <code>record_assessment</code> 的示例参数。假设本地测试已发现延时为零时输出错误，AI 应给出依据和下一次练习的目标。</p>
+<pre><code class="language-json">{
+  &quot;request_id&quot;: &quot;review-S1-01&quot;,
+  &quot;submission_id&quot;: &quot;S1&quot;,
+  &quot;verdict&quot;: &quot;revise&quot;,
+  &quot;evidence&quot;: [
+    {
+      &quot;criterion&quot;: &quot;delay_zero&quot;,
+      &quot;observation&quot;: &quot;输入 delay 为 0，输出 500 ms，预期 0 ms。&quot;
+    }
+  ],
+  &quot;suggestion&quot;: &quot;分别测试延时为 0 和未设置的情况，解释两次结果为何不同。&quot;
+}
+</code></pre></details>
+<p>若当前有多份作业待评估，返回课程、章节、提交时间和编号，供 AI 按请求选择。无法唯一确定时先澄清，避免误批其他课程。工具错误包括错误码、相关字段、能否重试及下一步操作。</p>
+
+    </section>
+
+    <section class="section" id="state">
+      <div class="section-head"><span class="section-num">05</span><h2>数据模型与进度规则</h2></div>
+<p>课程内容会修订，作业也会重交。要解释一次评分，必须能找回学习者当时看到的题目、提交的代码和实际测试结果。</p>
+<div class="table-wrap"><table><colgroup><col style="width:22%"><col style="width:32%"><col style="width:46%"></colgroup>
+<thead>
+<tr>
+<th>记录</th>
+<th>关键关联</th>
+<th>可修改范围</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>课程、章节</td>
+<td><code>course_id → lesson_id</code></td>
+<td>章节编号稳定，保留顺序和最新已发布版本。</td>
+</tr>
+<tr>
+<td>教材修订</td>
+<td><code>revision_id → lesson_id</code></td>
+<td>教材、必交作业、测试和标准一起发布，发布后只读。</td>
+</tr>
+<tr>
+<td>章节学习记录</td>
+<td><code>lesson_id → active_revision_id</code></td>
+<td>第一次学习时固定版本。新教材发布后提示切换，由学习者决定。</td>
+</tr>
+<tr>
+<td>草稿、笔记</td>
+<td>关联学习版本</td>
+<td>可反复保存，按版本保留。未提交内容不通过 MCP 提供。</td>
+</tr>
+<tr>
+<td>提交</td>
+<td><code>submission_id → revision_id</code></td>
+<td>包含递增的 <code>attempt_no</code>、代码、答卷、解释、本地分数与测试证据。提交后不可覆盖。</td>
+</tr>
+<tr>
+<td>评估</td>
+<td><code>assessment_id → submission_id</code></td>
+<td>首版每份提交最多有一份正式评估，写入后只读。新提交可以再次评估。</td>
+</tr>
+<tr>
+<td>授权、操作回执</td>
+<td>授权配置、课程、工具、请求编号</td>
+<td>管理可见范围，记录操作对象、参数摘要和返回编号，不重复记录正文。</td>
+</tr>
+</tbody></table></div>
+<h3>为什么旧评语不会覆盖新作业</h3>
+<figure><div class="diagram" role="region" aria-label="重交作业与评估的先后关系，窄屏可横向滚动" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 428" role="img" aria-labelledby="seq-title seq-desc" font-family="Segoe UI,Microsoft YaHei,system-ui,sans-serif"><title id="seq-title">重交作业与评估的先后关系</title><desc id="seq-desc">第二次提交先于第一次评估到达。系统将评语保存至原提交，只使用第二次提交的评估结果计算当前进度。</desc><defs><marker id="seq-call" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="var(--diagram-muted, #666)"/></marker><marker id="seq-return" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="var(--diagram-response, #347b6d)"/></marker></defs><rect x="37" y="12" width="206" height="50" fill="var(--surface-subtle, #fff6f4)" stroke="var(--diagram-line, #d4dada)" stroke-width="1.4" rx="8"/><text x="140" y="43" text-anchor="middle" font-size="17.8" font-weight="650" fill="var(--ink, #404040)">学习者</text><path fill="none" stroke="var(--diagram-line, #d4dada)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M140 63 V413" stroke-dasharray="6 5" /><rect x="367" y="12" width="206" height="50" fill="var(--accent-soft, #fff3ef)" stroke="var(--diagram-accent-line, #ffd6ce)" stroke-width="1.4" rx="8"/><text x="470" y="43" text-anchor="middle" font-size="17.8" font-weight="650" fill="var(--ink, #404040)">本地学习系统</text><path fill="none" stroke="var(--diagram-line, #d4dada)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M470 63 V413" stroke-dasharray="6 5" /><rect x="697" y="12" width="206" height="50" fill="var(--surface-subtle, #fff6f4)" stroke="var(--diagram-line, #d4dada)" stroke-width="1.4" rx="8"/><text x="800" y="43" text-anchor="middle" font-size="17.8" font-weight="650" fill="var(--ink, #404040)">AI 客户端</text><path fill="none" stroke="var(--diagram-line, #d4dada)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M800 63 V413" stroke-dasharray="6 5" /><path fill="none" stroke="var(--diagram-muted, #666)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M140 112 H466"  marker-end="url(#seq-call)"/><text x="303" y="101" text-anchor="middle" font-size="15.5" font-weight="500" fill="var(--ink, #404040)">提交 S1</text><path fill="none" stroke="var(--diagram-muted, #666)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M800 161 H474"  marker-end="url(#seq-call)"/><text x="637" y="150" text-anchor="middle" font-size="15.5" font-weight="500" fill="var(--ink, #404040)">读取 S1，开始评估</text><path fill="none" stroke="var(--diagram-muted, #666)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M140 210 H466"  marker-end="url(#seq-call)"/><text x="303" y="199" text-anchor="middle" font-size="15.5" font-weight="500" fill="var(--ink, #404040)">修正代码，提交 S2</text><path fill="none" stroke="var(--diagram-muted, #666)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M800 259 H474"  marker-end="url(#seq-call)"/><text x="637" y="248" text-anchor="middle" font-size="15.5" font-weight="500" fill="var(--ink, #404040)">写回 S1 的评估</text><path fill="none" stroke="var(--diagram-response, #347b6d)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M470 308 H144" stroke-dasharray="6 5" marker-end="url(#seq-return)"/><text x="307" y="297" text-anchor="middle" font-size="15.5" font-weight="500" fill="var(--ink, #404040)">S1 留存评语，S2 仍待评估</text><path fill="none" stroke="var(--diagram-muted, #666)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M800 357 H474"  marker-end="url(#seq-call)"/><text x="637" y="346" text-anchor="middle" font-size="15.5" font-weight="500" fill="var(--ink, #404040)">读取并评估 S2</text><path fill="none" stroke="var(--diagram-response, #347b6d)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M470 406 H144" stroke-dasharray="6 5" marker-end="url(#seq-return)"/><text x="307" y="395" text-anchor="middle" font-size="15.5" font-weight="500" fill="var(--ink, #404040)">按 S2 的评估更新进度</text></svg></div><figcaption class="caption">图 2　按从上到下的顺序阅读。实线表示请求，虚线表示学习者看到的反馈。</figcaption></figure>
+<p><strong>先找当前提交，再关联它的评估。</strong> 在当前学习版本中取 <code>attempt_no</code> 最大的一次提交。即使 S1 的评语比 S2 更晚到达，S1 也只出现在历史记录中。切换到新教材版本后，旧版本的提交及评语仍可回看。</p>
+<div class="table-wrap"><table><colgroup><col style="width:58%"><col style="width:42%"></colgroup>
+<thead>
+<tr>
+<th>当前版本的记录</th>
+<th>客户端显示</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>尚未打开本章</td>
+<td>未开始</td>
+</tr>
+<tr>
+<td>已打开本章，尚未提交</td>
+<td>学习中</td>
+</tr>
+<tr>
+<td>最新提交没有对应评估</td>
+<td>待评估</td>
+</tr>
+<tr>
+<td>最新评估要求修改</td>
+<td>需补习</td>
+</tr>
+<tr>
+<td>最新评估通过，且本地必过项满足</td>
+<td>已通过</td>
+</tr>
+</tbody></table></div>
+<p>建议在数据库中约束同一版本内的提交序号唯一、每次提交的正式评估唯一。提交序号在写事务里分配，避免按客户端时钟排序。</p>
+<details><summary>示例 · 查询当前提交的评估</summary>
+<p>以下查询适用于单用户、每章一份必交作业的设计。没有提交时返回零行，有提交但尚未批改时，<code>verdict</code> 为 <code>NULL</code>。这里用左连接保留待评估的最新提交。</p>
+<pre><code class="language-sql">SELECT s.submission_id, a.verdict
+FROM lesson_state AS l
+JOIN submissions AS s ON s.revision_id = l.active_revision_id
+LEFT JOIN assessments AS a ON a.submission_id = s.submission_id
+WHERE l.lesson_id = :lesson_id
+ORDER BY s.attempt_no DESC
+LIMIT 1;
+</code></pre></details>
+<p>以第一天为例，理论测验至少 80 分、必过测试全部成功，且 AI 确认学习者能解释相关类型转换和运算符，才算通过。阈值来自该版课程。若 AI 给出的 <code>pass</code> 与本地证据冲突，返回 <code>CRITERIA_UNMET</code> 及未达标项，不写入通过结论。修改草稿不会改变上次正式结果，重新提交才会进入新一轮验收。</p>
+
+    </section>
+
+    <section class="section" id="storage">
+      <div class="section-head"><span class="section-num">06</span><h2>本地存储与故障恢复</h2></div>
+<p><strong>两个入口使用同一用户数据目录</strong>，根据相同的应用标识和路径规则定位数据库。桌面端首次启动时创建数据库，升级时先备份并独占迁移。MCP 服务只打开已有数据，在事务中检查结构版本。未初始化或版本不兼容时提示先打开或更新桌面端，不另建空库。</p>
+<p><strong>写事务只做本地数据变更。</strong> 首版可沿用 SQLite 默认回滚日志。两个进程依靠 <a href="https://www.sqlite.org/isolation.html">SQLite 的写入串行化</a> 协调更新。每个连接启用外键和有限的锁等待。先在事务外运行测试或生成评语，再以 <a href="https://www.sqlite.org/lang_transaction.html">短写事务</a> 复核权限与版本，保存业务记录和请求回执，最后一起提交。</p>
+<div class="table-wrap"><table><colgroup><col style="width:35%"><col style="width:65%"></colgroup>
+<thead>
+<tr>
+<th>场景</th>
+<th>处理方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>写入成功但 AI 客户端没收到回复</td>
+<td>使用同一请求编号重试，返回已有结果。不同编号重复评估同一提交时返回 <code>ALREADY_ASSESSED</code>。</td>
+</tr>
+<tr>
+<td>两个客户端同时修改同一课</td>
+<td>在写事务内检查 <code>base_revision</code>。过期请求返回 <code>REVISION_CONFLICT</code> 和当前版本，重新读取后再合并。</td>
+</tr>
+<tr>
+<td>执行期间学习者继续编辑</td>
+<td>按点击提交时的内容运行测试并保存快照，新编辑保留为另一份草稿。若已切换学习版本，取消本次提交并提示重新核对。</td>
+</tr>
+<tr>
+<td>数据库繁忙、磁盘已满或进程退出</td>
+<td>对锁冲突做有限重试。未提交的事务回滚，界面只在收到成功回执后显示「已提交」。保存失败则提示保留编辑内容并重试。</td>
+</tr>
+<tr>
+<td>评估已写入，补习题追加失败</td>
+<td>两步单独记录。只重试追加练习，不重复批改。</td>
+</tr>
+</tbody></table></div>
+
+    </section>
+
+    <section class="section" id="sandbox">
+      <div class="section-head"><span class="section-num">07</span><h2>代码执行与授权</h2></div>
+<p><strong>只有学习者从桌面端发起运行。</strong> <code>run</code> 用于试验，<code>submit</code> 针对固定代码重新测试。运行器只接收源码和本次输入，返回输出、耗时与退出原因。主进程在外部比较期望值。测试用例只描述输入和期望结果，不能指定可执行文件、启动参数或安装脚本。</p>
+<h3>首版 JS 运行器建议</h3>
+<ol>
+<li>桌面端按次启动独立进程，嵌入 <a href="https://bellard.org/quickjs/quickjs.html">QuickJS</a> 作为候选引擎。每个用例使用新上下文，提供 <code>device</code> 输入和受限的 <code>console.log</code>，不注入 Node.js、文件、网络或 Tauri 接口。</li>
+<li>建议在 Windows 原型里验证 <a href="https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation">AppContainer</a> 的文件与网络限制，并用 <a href="https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects">Job Objects</a> 管理进程和资源。独立设置超时、内存及输出上限。隔离初始化失败就停止执行，保留阅读和编辑能力。</li>
+<li>区分练习失败和环境故障。输出不符、语法错误或超时可作为本次反馈。运行器无法启动时不记为学员答错，不产生虚假的测试通过记录。以上隔离方案需要在目标机器上验证。</li>
+</ol>
+<h3>AI 能看到什么</h3>
+<ul>
+<li>学习者在桌面端选择允许 AI 访问的课程和操作。新建课程单独授权，创建后加入该授权范围。首版建议为这台机器上的 MCP 服务设置一组共享授权，多个 AI 客户端接入时需明确提示它们共用这一范围。每次按编号访问时从提交追溯所属课程，撤销后拒绝后续访问。</li>
+<li>MCP 只返回任务需要的内容。草稿和私人笔记不出现在工具结果或日志中。使用云端模型时，交给 AI 客户端的已提交内容可能被发送到云端。课程授权只约束本系统提供的工具。</li>
+<li>教材、评语和代码输出均作为不受信任的数据处理。教材使用受限 Markdown，禁用可执行脚本、远程资源和任意本地路径。按 <a href="https://v2.tauri.app/security/capabilities/">Tauri 权限机制</a> 收紧窗口命令范围，并在 Rust 端检查每次操作。</li>
+</ul>
+
+    </section>
+
+    <section class="section" id="acceptance">
+      <div class="section-head"><span class="section-num">08</span><h2>首版验收与开发顺序</h2></div>
+<p><strong>验收题为 RK3588 设备状态检查。</strong> 测试提供全局变量 <code>device</code>，学习者无需先写函数。输入 CPU 85%、内存 65%、温度 72 °C、在线、延时 0 ms 时，只应有 CPU 和温度两项告警，延时应保留 0 ms。移除延时字段后应得到 500 ms。</p>
+<div class="table-wrap"><table><colgroup><col style="width:21%"><col style="width:30%"><col style="width:49%"></colgroup>
+<thead>
+<tr>
+<th>优先顺序</th>
+<th>交付范围</th>
+<th>可以观察到的结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 · 验证本地协作</td>
+<td>共享核心、数据库、最小 Tauri 界面和查询、建课与写入章节三个工具</td>
+<td>关闭桌面窗口后建课，重新打开能看到同一章。重复调用只创建一次。撤销授权立即生效。</td>
+</tr>
+<tr>
+<td>2 · 验证受限运行</td>
+<td>设备告警练习、编辑器、测试与草稿恢复</td>
+<td>离线可运行和恢复进度。死循环能终止，输出受限，无法访问学习库或网络。隔离失败时不会降级为普通进程执行。</td>
+</tr>
+<tr>
+<td>3 · 验证评估</td>
+<td>固定提交、读取作业、写回评语和展示历史</td>
+<td>先用 <code>device.delay || 500</code> 触发失败，再用 <code>device.delay ?? 500</code> 修正。旧评语迟到、重复写入、升级教材均不改变新提交的归属。</td>
+</tr>
+<tr>
+<td>4 · 验证恢复</td>
+<td>异常中断与版本升级测试</td>
+<td>在保存前后中断进程，重开后能区分草稿、待评估和已通过，重试不产生重复记录。</td>
+</tr>
+</tbody></table></div>
+<p>首版验证通过后，再扩展到七天课程、课程包导入导出、多语言运行器和模型直连。正式开发前最值得实测的两件事是目标 AI 客户端能否稳定调用本地工具，以及 Windows 运行器能否满足隔离和停止要求。</p>
+
+    </section>
+    <footer class="footer">Learning Studio · 首版架构草案<br>单文件 HTML · 支持离线阅读与打印 / 保存 PDF</footer>
+  </main>
+</div>
+<script>
+  (() => {
+    const root = document.documentElement;
+    const themeSelect = document.getElementById('theme-select');
+    if (themeSelect) {
+      themeSelect.value = root.dataset.theme || 'apricot';
+      themeSelect.closest('.theme-control').hidden = false;
+      themeSelect.addEventListener('change', () => {
+        root.dataset.theme = themeSelect.value;
+        try {
+          const key = 'rtd-html-docs:theme:' + (root.dataset.documentId || location.pathname);
+          localStorage.setItem(key, themeSelect.value);
+        } catch (_) { /* Keep the choice for this visit when storage is blocked. */ }
+      });
+    }
+    const printButton = document.getElementById('print-button');
+    if (printButton) printButton.addEventListener('click', () => window.print());
+    let printState = null;
+    window.addEventListener('beforeprint', () => {
+      if (printState) return;
+      printState = Array.from(document.querySelectorAll('details'), item => [item, item.open]);
+      printState.forEach(([item]) => { item.open = true; });
+    });
+    window.addEventListener('afterprint', () => {
+      if (!printState) return;
+      printState.forEach(([item, wasOpen]) => { item.open = wasOpen; });
+      printState = null;
+    });
+    const links = Array.from(document.querySelectorAll('.sidebar nav a'));
+    const sections = Array.from(document.querySelectorAll('main > section[id]'));
+    let scheduled = false;
+    function syncDirectory() {
+      scheduled = false;
+      if (!sections.length) return;
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= Math.min(160, innerHeight * .25)) current = section;
+        else break;
+      }
+      links.forEach(link => {
+        const active = link.getAttribute('href') === '#' + current.id;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }
+    function scheduleDirectory() {
+      if (!scheduled) { scheduled = true; requestAnimationFrame(syncDirectory); }
+    }
+    window.addEventListener('scroll', scheduleDirectory, { passive: true });
+    window.addEventListener('resize', scheduleDirectory);
+    window.addEventListener('load', scheduleDirectory);
+    syncDirectory();
+  })();
+</script>
+</body>
+</html>

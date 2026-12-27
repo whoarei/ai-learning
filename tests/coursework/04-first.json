@@ -1,0 +1,6 @@
+{
+  "answers": "CADBCADBCA",
+  "note": "担心并发时顺序乱，先尝试逐个等待。",
+  "code": "async function poll(d) {\n  for (let i = 0; i < d.wait; i++) await Promise.resolve();\n  if (!d.online) throw new Error(\"OFFLINE\");\n  return d.value;\n}\n\nlet ok = 0;\nfor (const d of input) {\n  try {\n    const v = await poll(d);\n    console.log(d.id, v);\n    ok++;\n  } catch (error) {\n    console.log(d.id, error.message);\n  }\n}\nconsole.log(\"OK:\", ok + \"/\" + input.length);",
+  "explanation": "我把 await 放到循环里，这样输出就按清单排列。只要使用 async 函数，设备应该已经并发了。用 catch 处理每一台的错误。"
+}
