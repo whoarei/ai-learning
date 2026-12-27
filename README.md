@@ -1,6 +1,14 @@
 # Learning Studio 与 Learning Hub
 
+[![CI](https://github.com/whoarei/ai-learning/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/whoarei/ai-learning/actions/workflows/ci.yml) · [下载最新版本](https://github.com/whoarei/ai-learning/releases/latest) · [发布与校验](./docs/发布.md)
+
 **0.2.0 · 单仓库，两个可独立运行的程序。** 桌面端保留本地学习能力，课程中心负责管理和分发教材。已有 0.1.0 数据可以沿用。升级程序之前，请先退出桌面和 MCP 进程并备份学习库。
+
+| 你想做什么 | v0.2.0 下载 |
+| --- | --- |
+| 在一台 Windows 电脑上体验学习和课程发布 | [Windows x64 合集，含图文手册](https://github.com/whoarei/ai-learning/releases/download/v0.2.0/LearningSuite-0.2.0-windows-x64.zip) |
+| 离线学习，或连接已有的课程中心 | [Windows x64 桌面端](https://github.com/whoarei/ai-learning/releases/download/v0.2.0/LearningStudio-0.2.0-windows-x64.zip) |
+| 单独搭建课程中心 | [Windows x64](https://github.com/whoarei/ai-learning/releases/download/v0.2.0/LearningHub-0.2.0-windows-x64.zip) · [Linux amd64](https://github.com/whoarei/ai-learning/releases/download/v0.2.0/LearningHub-0.2.0-linux-amd64.tar.gz) · [Docker 部署](./docs/课程中心部署.md#docker-compose) |
 
 - [课程中心设计](./docs/课程中心设计.md) · [部署与共享](./docs/课程中心部署.md) · [图文手册](./docs/课程中心手册.html)
 - [多客户端共享实测](./docs/课程共享验收.md) · [OpenAPI 3.1](./schemas/openapi.json) · [课程 JSON Schema](./schemas/course-v1.schema.json)
@@ -16,7 +24,7 @@
 
 在 Windows 上离线学习 JavaScript。Tauri 桌面端负责教材、实验、答题和学习记录。支持本地 MCP 的 AI 客户端可以备课、审阅已提交的作业并写回评估。没有配置 MCP 也可以通过普通对话批改。
 
-打开 [Windows 免安装版目录](./artifacts/LearningStudio/) 下的 **learning-studio.exe**。如果使用 ZIP，请解压整个目录后启动，保留同级的 `learning-runner.exe` 和 `learning-mcp.exe`。需要 Windows x64 和 WebView2 运行时，学员不必安装 Rust、Node.js、Docker 或模型。
+完整解压下载的 ZIP，打开 `LearningStudio` 目录下的 **learning-studio.exe**，保留同级的 `learning-runner.exe` 和 `learning-mcp.exe`。需要 Windows x64 和 WebView2 运行时，学员不必安装 Rust、Node.js、Docker 或模型。
 
 1. 第一课从设备告警开始。右侧示例可以改动、运行和重置，作业有独立的编辑区。
 2. 完成自测，检查解析，再做编程任务。每道题支持选择字母或数字，左右方向键切题。

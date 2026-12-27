@@ -1,0 +1,225 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+env:
+  RUSTUP_TOOLCHAIN: '1.95.0'
+  CARGO_BUILD_JOBS: '3'
+  CARGO_INCREMENTAL: '0'
+  GOMAXPROCS: '3'
+
+jobs:
+  windows:
+    name: Windows · Tauri, MCP, Go and WebView2
+    runs-on: windows-2025
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/server/go.mod
+          cache-dependency-path: apps/server/go.sum
+      - name: Check version and install build tools
+        run: |
+          node scripts/release.mjs check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --component clippy,rustfmt --no-self-update
+      - name: Ensure the WebView2 runtime is available
+        run: |
+          $paths = @("${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe",
+                     "$env:LOCALAPPDATA\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe")
+          if (-not (Get-Item -Path $paths -ErrorAction SilentlyContinue)) {
+            $file = Join-Path $env:RUNNER_TEMP 'WebView2Setup.exe'
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $file
+            $sig = Get-AuthenticodeSignature -LiteralPath $file
+            if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'CN=Microsoft Corporation,') {
+              throw 'Unexpected WebView2 installer signature'
+            }
+            Start-Process -FilePath $file -ArgumentList '/silent','/install' -WindowStyle Hidden -Wait
+            if (-not (Get-Item -Path $paths -ErrorAction SilentlyContinue)) { throw 'WebView2 unavailable' }
+          }
+      - name: Install locked JavaScript dependencies
+        run: npm ci --no-audit --no-fund
+      - run: npx playwright install chromium
+      - run: npm run format:check
+      - name: Build, test and replay the seven-day course
+        run: npm test
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Package desktop and both server targets
+        if: github.event_name != 'pull_request'
+        run: npm run package
+      - name: Check the archive contents and replay the packaged apps
+        if: github.event_name != 'pull_request'
+        run: |
+          ./scripts/suite.ps1
+          ./scripts/source.ps1
+          node scripts/release.mjs windows
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/test-packages.ps1
+      - run: git diff --exit-code
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request'
+        with:
+          name: stage-programs
+          path: artifacts/stage/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  docker:
+    name: Linux · Docker and multi-client sharing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: node scripts/release.mjs compose
+      - run: npm ci --no-audit --no-fund
+      - name: Build the same client commands used by the desktop
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          cargo build -p studio-core --example desktop_fixture --locked
+          cargo build -p learning-runner --locked
+      - name: Build the Hub image
+        run: |
+          version=$(node -p "require('./package.json').version")
+          docker build -f deploy/Dockerfile -t "learning-studio/hub:$version" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=$version" .
+      - name: Publish, install, recreate the container and upgrade
+        env:
+          HUB_COMPOSE_FILE: artifacts/stage/compose.yaml
+        run: node tests/docker-share.mjs
+      - name: Export the tested image for offline installation
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          version=$(node -p "require('./package.json').version")
+          docker save "learning-studio/hub:$version" | gzip -n > "artifacts/stage/LearningHub-$version-docker-linux-amd64.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request'
+        with:
+          name: stage-docker
+          path: artifacts/stage/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  verify:
+    name: Verify downloads and start both Linux distributions
+    needs: [windows, docker]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: stage-*
+          merge-multiple: true
+          path: artifacts/ready/assets
+      - run: node scripts/release.mjs verify
+      - name: Verify Linux Hub with the OpenAPI tests
+        run: |
+          npm ci --no-audit --no-fund
+          version=$(node -p "require('./package.json').version")
+          tar -xzf "artifacts/ready/assets/LearningHub-$version-linux-amd64.tar.gz"
+          STUDIO_HUB_BIN="$PWD/LearningHub-linux-amd64/learning-hub" node --test tests/contract.test.mjs
+      - name: Start the offline Docker download on a clean host
+        working-directory: artifacts/ready/assets
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          docker load -i LearningHub-*-docker-linux-amd64.tar.gz
+          trap 'docker compose down --volumes' EXIT
+          docker compose up --no-build --pull never --wait --wait-timeout 90 -d
+          curl -fsS http://127.0.0.1:8787/healthz | grep -q '"ok":true'
+          curl -fsS http://127.0.0.1:8787/ | grep -q 'Learning Hub'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-release
+          path: artifacts/ready/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    name: Publish tagged GitHub Release and Hub image
+    needs: verify
+    if: github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+      packages: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-release
+          path: ready
+      - name: Prepare a draft with the verified files
+        working-directory: ready/assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          if draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft); then
+            if [[ "$draft" != true ]]; then
+              echo 'The release is already public. Use a new version.'
+              exit 1
+            fi
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
+              --title "Learning Studio & Learning Hub $GITHUB_REF_NAME" --notes-file ../release.md
+          fi
+          gh release upload "$GITHUB_REF_NAME" ./* --clobber
+      - name: Push the verified container to GitHub Packages
+        working-directory: ready/assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          registry="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker load -i "LearningHub-$version-docker-linux-amd64.tar.gz"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          for tag in "$version" latest; do
+            docker tag "learning-studio/hub:$version" "$registry:$tag"
+            docker push "$registry:$tag"
+          done
+      - name: Publish the finished release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false --latest --notes-file ready/release.md

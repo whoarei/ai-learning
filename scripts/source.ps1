@@ -8,6 +8,7 @@ $release = New-Item -Path (Join-Path $project 'artifacts') -ItemType Directory -
 $path = Join-Path $release.FullName "LearningStudio-$version-source.zip"
 $rootFiles = @(
   '.editorconfig','.dockerignore','.gitignore','.gitattributes','.prettierrc.json','.prettierignore','README.md',
+  '.github/workflows/ci.yml',
   'Cargo.toml','Cargo.lock','package.json','package-lock.json','playwright.config.mjs',
   'apps/admin/package.json','apps/admin/index.html','apps/admin/tsconfig.json','apps/admin/vite.config.ts',
   'apps/server/go.mod','apps/server/go.sum','schemas/go.mod','deploy/Dockerfile','deploy/compose.yaml','deploy/config.example.yaml',

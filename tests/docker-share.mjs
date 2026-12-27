@@ -17,7 +17,14 @@ await new Promise((resolve) => socket.close(resolve))
 function compose(...args) {
   return execFileSync(
     'docker',
-    ['compose', '--project-name', project, '-f', 'deploy/compose.yaml', ...args],
+    [
+      'compose',
+      '--project-name',
+      project,
+      '-f',
+      process.env.HUB_COMPOSE_FILE || 'deploy/compose.yaml',
+      ...args,
+    ],
     {
       encoding: 'utf8',
       windowsHide: true,
@@ -82,7 +89,9 @@ try {
   assert.equal(updated.course_id, installed.course_id)
   assert.equal(updated.updated, 0)
   console.log(
-    'PASS Docker/Linux · real Windows publisher + reader · persistent service identity · no duplicate revision on content-equivalent upgrade',
+    'PASS Docker/Linux · ' +
+      process.platform +
+      ' publisher + reader · persistent service identity · no duplicate revision on content-equivalent upgrade',
   )
 } finally {
   await Promise.all([a.close(), b.close()])
