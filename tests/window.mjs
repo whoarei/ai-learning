@@ -99,8 +99,12 @@ export async function replaceEditor(page, text) {
   await ed.press('Control+a')
   await page.keyboard.insertText(text)
 }
+export async function showDirectory(page) {
+  if (!(await page.getByRole('navigation', { name: '课程目录' }).isVisible())) {
+    await page.getByRole('button', { name: '展开目录' }).click()
+  }
+}
 export async function openSide(page, buttonName) {
-  const menu = page.getByRole('button', { name: '展开目录' })
-  if (await menu.isVisible()) await menu.click()
+  await showDirectory(page)
   await page.getByRole('button', { name: buttonName }).first().click()
 }

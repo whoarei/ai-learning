@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { windowSession, openSide } from './window.mjs'
+import { windowSession, openSide, showDirectory } from './window.mjs'
 import { teacher, profile, discard } from './helpers.mjs'
 import { study, grade, steps, storeEvidence } from './journey.mjs'
 
@@ -55,6 +55,7 @@ test('七日课程 · 完整 36 个知识点、9 次提交、2 次补习与逐�
     await app.close()
     app = await windowSession(dir)
     await expect(app.page.getByTestId('assessment-state')).toContainText('通过')
+    await showDirectory(app.page)
     await expect(app.page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '7')
     await app.page.getByTestId('lesson-1').click()
     await expect(app.page.locator('.attempt-list button')).toHaveCount(2)
@@ -62,6 +63,9 @@ test('七日课程 · 完整 36 个知识点、9 次提交、2 次补习与逐�
     await expect(app.page.getByTestId('assessment-state')).toContainText('再练一次')
     await expect(app.page.locator('.review-banner')).toContainText('历史提交')
     await expect(app.page.locator('.head-row .status')).toHaveText('已通过')
+    // Also verify the progress after reopening the collapsed directory on small screens.
+    await app.page.setViewportSize({ width: 960, height: 650 })
+    await showDirectory(app.page)
     await expect(app.page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '7')
     expect(app.errors).toEqual([])
   } catch (e) {

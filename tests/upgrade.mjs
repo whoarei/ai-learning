@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
 import { expect } from '@playwright/test'
 import { profile, teacher, discard } from './helpers.mjs'
-import { windowSession, openSide } from './window.mjs'
+import { windowSession, openSide, showDirectory } from './window.mjs'
 import { study, grade } from './journey.mjs'
 if (!process.env.STUDIO_LEGACY_BIN)
   throw Error('Set STUDIO_LEGACY_BIN to the extracted 0.1.0 directory.')
@@ -24,7 +24,10 @@ try {
   const { page } = app
   await expect(page.getByTestId('assessment-state')).toContainText('通过')
   await expect(page.getByTestId('open-hub')).toHaveCount(1)
+  await showDirectory(page)
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
+  const close = page.getByRole('button', { name: '收起目录' })
+  if (await close.isVisible()) await close.click()
   await page.getByRole('button', { name: '笔记', exact: true }).click()
   await expect(page.getByTestId('notes')).toHaveValue(/仅测试档案/)
   await page.keyboard.press('Escape')
