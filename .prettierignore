@@ -3,7 +3,7 @@ artifacts/
 artifacts-test/
 target/
 dist/
-src-tauri/gen/
+apps/desktop/src-tauri/gen/
 courses/
 test-results/
 package-lock.json

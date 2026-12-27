@@ -1,3 +1,5 @@
+import type { Check, Lesson, Question } from '@learning/course'
+export type { Assignment, Check, Lesson, Question, Section } from '@learning/course'
 import { invoke } from '@tauri-apps/api/core'
 
 export type Stage = 'read' | 'quiz' | 'work' | 'review'
@@ -45,42 +47,6 @@ export interface Catalog {
   mcp_path: string
   mcp_ready: boolean
   runner_ready: boolean
-}
-export interface Section {
-  title: string
-  body: string
-  example: string
-  experiment: string
-  module: string
-}
-export interface Question {
-  prompt: string
-  choices: string[]
-  answer: number
-  why: string
-}
-export interface Check {
-  name: string
-  input: unknown
-  expected: string
-}
-export interface Assignment {
-  filename: string
-  brief: string
-  starter: string
-  module: string
-  explain: string
-  rubric: string[]
-  cases: Check[]
-}
-export interface Lesson {
-  minutes: number
-  summary: string
-  goals: string[]
-  sections: Section[]
-  quiz: Question[]
-  pass_score: number
-  assignment: Assignment
 }
 export interface Solution {
   code: string

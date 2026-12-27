@@ -1,34 +1,20 @@
 {
-  "name": "learning-studio",
+  "name": "ai-learning",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "check": "tsc --noEmit",
-    "format:check": "prettier --check src scripts tests/*.mjs *.ts *.mjs && cargo fmt --all -- --check",
-    "build": "npm run check && vite build",
-    "desktop:dev": "cargo build -p learning-runner -p learning-mcp && tauri dev",
-    "tauri": "tauri",
+    "dev": "npm run dev --workspace @learning/desktop",
+    "check": "npm run check --workspace @learning/desktop",
+    "format:check": "prettier --check apps/desktop/src apps/desktop/vite.config.ts packages scripts tests/*.mjs *.mjs && cargo fmt --all -- --check",
+    "build": "npm run build --workspace @learning/desktop",
+    "desktop:dev": "cargo build -p learning-runner -p learning-mcp && npm run tauri --workspace @learning/desktop -- dev",
+    "tauri": "npm run tauri --workspace @learning/desktop --",
     "package": "npm run build && cargo build --workspace --release --locked -j 5 && node scripts/package.mjs",
     "teacher": "node scripts/teacher.mjs",
     "test:flow": "node --test tests/*.test.mjs",
     "test:ui": "playwright test",
     "test": "npm run build && cargo build --workspace --locked && cargo build -p studio-core --example desktop_fixture --locked && cargo test --workspace --locked && npm run test:flow && npm run test:ui"
-  },
-  "dependencies": {
-    "@codemirror/lang-javascript": "^6",
-    "@codemirror/language": "^6",
-    "@codemirror/state": "^6",
-    "@codemirror/view": "^6",
-    "@codemirror/commands": "^6",
-    "@codemirror/autocomplete": "^6",
-    "@lezer/highlight": "^1",
-    "@tauri-apps/api": "^2",
-    "lucide-react": "^0.577.0",
-    "react": "^19",
-    "react-dom": "^19",
-    "react-markdown": "^10"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
@@ -43,5 +29,10 @@
     "quickjs-wasi": "3.11.0",
     "zod": "^4",
     "prettier": "^3.7.0"
-  }
+  },
+  "workspaces": [
+    "apps/desktop",
+    "apps/admin",
+    "packages/*"
+  ]
 }

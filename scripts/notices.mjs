@@ -73,7 +73,8 @@ export function buildNotices() {
   }
   const lock = JSON.parse(text('package-lock.json'))
   for (const [dir, v] of Object.entries(lock.packages)) {
-    if (!dir || (v.dev && dir !== 'node_modules/quickjs-wasi')) continue
+    if (!dir.startsWith('node_modules/') || v.link || (v.dev && dir !== 'node_modules/quickjs-wasi'))
+      continue
     const { name, license } = JSON.parse(text(join(dir, 'package.json')))
     add(
       name +

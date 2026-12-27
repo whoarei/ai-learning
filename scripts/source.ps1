@@ -7,16 +7,16 @@ if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Unexpected package v
 $release = New-Item -Path (Join-Path $project 'artifacts') -ItemType Directory -Force
 $path = Join-Path $release.FullName "LearningStudio-$version-source.zip"
 $rootFiles = @(
-  '.editorconfig','.gitignore','.prettierrc.json','.prettierignore','README.md',
-  'Cargo.toml','Cargo.lock','index.html','package.json','package-lock.json',
-  'tsconfig.json','vite.config.ts','playwright.config.mjs',
+  '.editorconfig','.gitignore','.gitattributes','.prettierrc.json','.prettierignore','README.md',
+  'Cargo.toml','Cargo.lock','package.json','package-lock.json','playwright.config.mjs',
+  'apps/desktop/package.json','apps/desktop/index.html','apps/desktop/tsconfig.json','apps/desktop/vite.config.ts',
   'AI学习系统构想.md','架构设计.md','架构设计.html',
-  'src-tauri/build.rs','src-tauri/Cargo.toml','src-tauri/tauri.conf.json',
-  'src-tauri/permissions/studio.toml'
+  'apps/desktop/src-tauri/build.rs','apps/desktop/src-tauri/Cargo.toml','apps/desktop/src-tauri/tauri.conf.json',
+  'apps/desktop/src-tauri/permissions/studio.toml'
 )
 $directories = @(
-  'courses','crates','design','docs','scripts','src','tests',
-  'src-tauri/capabilities','src-tauri/icons','src-tauri/src'
+  'courses','crates','design','docs','scripts','tests',
+  'packages/course','apps/desktop/src','apps/desktop/src-tauri/capabilities','apps/desktop/src-tauri/icons','apps/desktop/src-tauri/src'
 )
 $items = @(foreach ($file in $rootFiles) { Get-Item -LiteralPath (Join-Path $project $file) })
 foreach ($folder in $directories) {

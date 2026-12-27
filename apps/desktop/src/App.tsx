@@ -21,7 +21,7 @@ import {
   RotateCcw,
   X,
 } from 'lucide-react'
-import mark from '../design/mark.svg'
+import mark from '../../../design/mark.svg'
 import { type Stage, type Status, statusNames, two } from './api'
 import { WorkspaceContext, useController, useStudio } from './workspace'
 import { Reading, Quiz } from './Lesson'

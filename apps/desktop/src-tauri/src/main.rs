@@ -60,7 +60,7 @@ async fn export_json(app: State<'_, Session>, kind: String, id: String) -> Resul
 
 fn main() {
     let app = Store::local().and_then(|store| {
-        store.initialize(include_str!("../../courses/javascript-seven.json"))?;
+        store.initialize(include_str!("../../../../courses/javascript-seven.json"))?;
         Desktop::new(store)
     });
     tauri::Builder::default()
