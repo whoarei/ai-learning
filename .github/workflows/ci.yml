@@ -24,7 +24,9 @@ env:
 jobs:
   windows:
     name: Windows · Tauri, MCP, Go and WebView2
-    runs-on: windows-2025
+    # Keep the interactive WebView2 tests on the VS 2022 image.
+    # https://github.com/actions/runner-images/issues/14738
+    runs-on: windows-2022
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -56,6 +58,9 @@ jobs:
             }
             Start-Process -FilePath $file -ArgumentList '/silent','/install' -WindowStyle Hidden -Wait
             if (-not (Get-Item -Path $paths -ErrorAction SilentlyContinue)) { throw 'WebView2 unavailable' }
+          }
+          Get-Item -Path $paths -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "WebView2 runtime $($_.VersionInfo.ProductVersion)"
           }
       - name: Install locked JavaScript dependencies
         run: npm ci --no-audit --no-fund
