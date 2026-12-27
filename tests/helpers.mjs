@@ -23,9 +23,9 @@ export async function discard(p) {
   assert.equal(await readFile(join(target, '.test-profile'), 'utf8'), 'isolated sample data')
   await rm(target, { recursive: true, force: true, maxRetries: 5 })
 }
-export async function teacher(dataDir) {
+export async function teacher(dataDir, appDir = bin) {
   const t = new StdioClientTransport({
-    command: join(bin, 'learning-mcp' + exe),
+    command: join(appDir, 'learning-mcp' + exe),
     env: { ...process.env, STUDIO_DATA_DIR: dataDir },
     stderr: 'inherit',
   })

@@ -7,21 +7,24 @@ if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Unexpected package v
 $release = New-Item -Path (Join-Path $project 'artifacts') -ItemType Directory -Force
 $path = Join-Path $release.FullName "LearningStudio-$version-source.zip"
 $rootFiles = @(
-  '.editorconfig','.gitignore','.gitattributes','.prettierrc.json','.prettierignore','README.md',
+  '.editorconfig','.dockerignore','.gitignore','.gitattributes','.prettierrc.json','.prettierignore','README.md',
   'Cargo.toml','Cargo.lock','package.json','package-lock.json','playwright.config.mjs',
-  'apps/desktop/package.json','apps/desktop/index.html','apps/desktop/tsconfig.json','apps/desktop/vite.config.ts',
+  'apps/admin/package.json','apps/admin/index.html','apps/admin/tsconfig.json','apps/admin/vite.config.ts',
+  'apps/server/go.mod','apps/server/go.sum','schemas/go.mod','deploy/Dockerfile','deploy/compose.yaml','deploy/config.example.yaml',
+  'packages/course/package.json','apps/desktop/package.json','apps/desktop/index.html','apps/desktop/tsconfig.json','apps/desktop/vite.config.ts',
   'AI学习系统构想.md','架构设计.md','架构设计.html',
   'apps/desktop/src-tauri/build.rs','apps/desktop/src-tauri/Cargo.toml','apps/desktop/src-tauri/tauri.conf.json',
   'apps/desktop/src-tauri/permissions/studio.toml'
 )
 $directories = @(
   'courses','crates','design','docs','scripts','tests',
-  'packages/course','apps/desktop/src','apps/desktop/src-tauri/capabilities','apps/desktop/src-tauri/icons','apps/desktop/src-tauri/src'
+  'apps/admin/src','apps/server/cmd','apps/server/internal','schemas',
+  'packages/course/src','apps/desktop/src','apps/desktop/src-tauri/capabilities','apps/desktop/src-tauri/icons','apps/desktop/src-tauri/src'
 )
 $items = @(foreach ($file in $rootFiles) { Get-Item -LiteralPath (Join-Path $project $file) })
 foreach ($folder in $directories) {
     $items += @(Get-ChildItem -LiteralPath (Join-Path $project $folder) -File -Recurse |
-        Where-Object { $_.Extension -in @('.toml','.rs','.sql','.ts','.tsx','.js','.mjs','.css','.ps1','.md','.html','.txt','.json','.ico','.png','.svg') })
+        Where-Object { $_.FullName.Substring($project.Length) -notmatch '[\\/](node_modules|dist|target|artifacts-test|data)[\\/]' -and $_.Extension -in @('.go','.toml','.rs','.sql','.ts','.tsx','.js','.mjs','.css','.ps1','.md','.html','.txt','.json','.ico','.png','.svg') })
 }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [IO.Compression.ZipArchive]::new(

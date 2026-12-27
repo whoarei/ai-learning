@@ -1,3 +1,5 @@
+export * from './hub'
+
 export interface Section {
   title: string
   body: string

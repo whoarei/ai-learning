@@ -98,6 +98,7 @@ impl Store {
             tx.execute_batch(include_str!("schema.sql"))?;
         }
         Self::check_schema(&tx)?;
+        tx.execute_batch(include_str!("hub/schema.sql"))?;
         let seeded: bool = tx.query_row(
             "SELECT EXISTS(SELECT 1 FROM bundled WHERE id='js-seven')",
             [],

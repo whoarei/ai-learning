@@ -1,11 +1,11 @@
 [workspace]
-members = ["crates/core", "crates/mcp", "crates/runner", "crates/protocol", "apps/desktop/src-tauri"]
+members = ["crates/core", "crates/course", "crates/mcp", "crates/runner", "crates/protocol", "apps/desktop/src-tauri"]
 resolver = "2"
 
 [workspace.package]
 edition = "2024"
-version = "0.1.0"
-rust-version = "1.89"
+version = "0.2.0"
+rust-version = "1.95"
 publish = false
 
 [workspace.dependencies]
@@ -14,6 +14,7 @@ serde_json = "1"
 anyhow = "1"
 schemars = "1.2"
 studio-core = {path="crates/core"}
+studio-course = {path="crates/course"}
 studio-protocol = {path="crates/protocol"}
 tempfile = "3"
 

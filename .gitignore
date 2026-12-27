@@ -13,4 +13,15 @@ test-results/
 *.pdb
 .env*
 *.tsbuildinfo
+apps/server/data/
+apps/server/internal/webui/static/assets/
+apps/server/internal/webui/static/index.html
+apps/server/learning-hub*
+*.db
+*.db-shm
+*.db-wal
+*.key
+**/admin-key.txt
+deploy/data/
+deploy/.env
 .DS_Store

@@ -1,0 +1,312 @@
+dialog.hub-dialog {
+  width: 930px;
+}
+.hub-dialog .modal-body {
+  padding-top: 0;
+}
+.hub {
+  min-height: min(455px, 60vh);
+}
+.hub-tabs,
+.hub-tools,
+.hub-notice,
+.hub-title,
+.hub-card,
+.hub-commands,
+.hub-search {
+  display: flex;
+  align-items: center;
+}
+.hub-tabs {
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+.hub-tabs button {
+  height: 52px;
+  white-space: nowrap;
+  color: var(--secondary);
+  position: relative;
+  font-size: 14px;
+}
+.hub-tabs button svg {
+  height: 17px;
+  width: 17px;
+}
+.hub-tabs .active {
+  color: var(--green);
+  font-weight: 600;
+}
+.hub-tabs .active:after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--green);
+  border-radius: 2px;
+}
+.hub-tabs i {
+  font-size: 11px;
+  font-style: normal;
+  background: #d9f5ed;
+  color: #087364;
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+.hub-account {
+  font-size: 12px;
+  color: var(--green);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 180px;
+}
+.hub-config {
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr;
+  gap: 27px;
+  align-items: start;
+}
+.hub input,
+.hub select {
+  border-radius: 8px;
+  border: 1px solid #d3dde2;
+  padding: 9px 12px;
+  width: 100%;
+  color: var(--ink);
+  background: white;
+  min-width: 0;
+}
+.hub input:focus,
+.hub select:focus,
+.hub-search:focus-within {
+  outline: none;
+  box-shadow: 0 0 0 3px #058d8318;
+  border-color: var(--green);
+}
+.hub input:disabled {
+  background: #f4f6f8;
+  color: var(--muted);
+}
+.hub-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 0;
+  padding-block: 6px;
+}
+.hub-form label {
+  display: flex;
+  flex-direction: column;
+  font-weight: 550;
+  gap: 7px;
+  color: var(--secondary);
+  font-size: 13.5px;
+  flex: 1;
+  min-width: 0;
+}
+.hub-form input,
+.hub-form textarea,
+.hub-form select {
+  font-weight: 400;
+}
+.hub-form textarea {
+  min-height: 84px;
+  max-height: 180px;
+}
+.hub-about {
+  background: #eff8f6;
+  border: 1px solid #d5ede7;
+  border-radius: 12px;
+  padding: 25px;
+  color: var(--green);
+  min-width: 0;
+}
+.hub-about h3 {
+  margin: 14px 0 10px;
+}
+.hub .hub-about p {
+  font-size: 13px;
+  line-height: 1.85;
+  color: #385c58;
+  margin-top: 13px;
+}
+.hub-notice {
+  font-size: 13px;
+  gap: 9px;
+  padding: 11px 14px;
+  background: #edf9f3;
+  color: var(--green);
+  margin-bottom: 18px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.hub-notice svg {
+  flex: none;
+}
+.hub-notice.error {
+  background: #fff2e6;
+  color: #9d411d;
+}
+.hub-tools {
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.hub-tools select {
+  width: 126px;
+  max-width: 24%;
+  font-size: 13px;
+  padding: 8px;
+}
+.hub-tools .btn {
+  flex: none;
+}
+.hub-search {
+  flex: 1;
+  min-width: 130px;
+  border: 1px solid #d3dde2;
+  border-radius: 8px;
+  padding-left: 12px;
+  color: var(--muted);
+}
+.hub-search svg {
+  flex: none;
+}
+.hub-search input,
+.hub-search input:focus {
+  border: none;
+  padding: 8px 10px;
+  font-size: 13px;
+  box-shadow: none;
+}
+.hub-card {
+  gap: 15px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 20px 18px;
+  margin-top: 11px;
+  align-items: flex-start;
+}
+.hub-icon {
+  padding: 12px;
+  color: var(--green);
+  background: #e1f6f0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+}
+.hub-info {
+  flex: 1;
+  min-width: 0;
+}
+.hub-info p {
+  font-size: 13px;
+  margin: 8px 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hub-title {
+  gap: 8px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.hub-title b {
+  font-size: 16px;
+}
+.hub-title span {
+  font-size: 11px;
+  background: #edf1f6;
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+.hub-title .local {
+  color: #116d5a;
+  background: #e4f6f1;
+}
+.hub-title .upgrade {
+  color: #93520a;
+  background: #fff2d7;
+}
+.hub-info small,
+.hub-release summary,
+.hub-release code {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.hub-commands {
+  align-self: center;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 96px;
+}
+.hub-commands .link {
+  font-size: 12px;
+}
+.hub-detail > .row {
+  margin-top: 14px;
+}
+.hub-detail > .row .btn {
+  flex: none;
+}
+.hub-release {
+  padding: 17px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+}
+.hub-release > .row {
+  font-size: 13px;
+  color: var(--secondary);
+}
+.hub-release b {
+  font-size: 16px;
+  color: var(--ink);
+}
+.hub-release p {
+  white-space: pre-wrap;
+  margin-bottom: 12px;
+}
+.hub-release ol {
+  padding-left: 20px;
+  margin-block: 10px;
+}
+.hub-empty {
+  min-height: 280px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+.hub-empty b {
+  color: var(--ink);
+  font-size: 16px;
+}
+.hub-empty > svg {
+  width: 35px;
+  height: 35px;
+  color: var(--green);
+}
+@media (max-width: 900px) {
+  .hub-tabs {
+    gap: 16px;
+  }
+  .hub-tools select {
+    width: 102px;
+  }
+  .hub-dialog .modal-body {
+    padding-inline: 20px;
+  }
+  .hub-config {
+    gap: 18px;
+  }
+  .hub-about {
+    padding: 18px;
+  }
+}

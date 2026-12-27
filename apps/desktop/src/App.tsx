@@ -9,6 +9,7 @@ import {
   ClipboardCheck,
   Clock3,
   CloudOff,
+  Library,
   Code2,
   FileCheck2,
   HardDrive,
@@ -108,6 +109,10 @@ function Sidebar({ hide }: { hide: () => void }) {
         ))}
       </nav>
       <div className="side-bottom">
+        <button data-testid="open-hub" onClick={() => setPanel('hub')}>
+          <Library />
+          课程中心
+        </button>
         <button onClick={() => setPanel('report')}>
           <History />
           学习记录
@@ -345,7 +350,7 @@ export default function App() {
           <Workspace />
         </WorkspaceContext.Provider>
       )}
-      {toast && (
+      {toast && !state.panel && !state.confirm && (
         <div role={toast.bad ? 'alert' : 'status'} className={'toast ' + (toast.bad ? 'error' : '')}>
           {toast.bad ? <AlertCircle size={17} /> : <Check size={17} />}
           {toast.message}

@@ -3,7 +3,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window'
 import { command, msg, pickSolution } from './api'
 import type { Busy, Catalog, Detail, Draft, Review, Stage } from './api'
 
-export type Panel = 'notes' | 'courses' | 'ai' | 'report' | 'help' | null
+export type Panel = 'notes' | 'courses' | 'hub' | 'ai' | 'report' | 'help' | null
 type Snapshot = { rid: string; serial: number; draft: Draft; stored: Draft }
 type Toast = { message: string; bad: boolean }
 type Confirm = { title: string; body: string; accept: string; action: () => void }

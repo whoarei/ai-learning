@@ -40,7 +40,7 @@ async function main() {
   if (!command) throw new Error('请先构建或解压 Learning Studio。')
   if (![...commands, 'list'].includes(tool)) throw new Error('命令可选 list、' + commands.join('、'))
   const args = await parameters()
-  const client = new Client({ name: 'learning-studio-local', version: '0.1.0' })
+  const client = new Client({ name: 'learning-studio-local', version: '0.2.0' })
   const childEnv = Object.fromEntries(
     ['LOCALAPPDATA', 'STUDIO_DATA_DIR', 'SYSTEMROOT', 'USERPROFILE', 'HOME', 'TEMP', 'TMP']
       .filter((k) => process.env[k])

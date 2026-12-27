@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 import {
   CheckCircle2,
   ChevronRight,
@@ -8,56 +8,13 @@ import {
   KeyRound,
   MessageCircle,
   NotebookPen,
-  X,
 } from 'lucide-react'
 import { command, exportRecord, manifest, statusNames, two, type Grant } from './api'
 import { useStudio } from './workspace'
+import { HubPanel } from './HubPanel'
 
-export function Modal({
-  title,
-  children,
-  close,
-  compact = false,
-}: {
-  title: string
-  children: ReactNode
-  close: () => void
-  compact?: boolean
-}) {
-  const { toast } = useStudio()
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const el = ref.current!
-    el.showModal()
-    return () => el.close()
-  }, [])
-  return (
-    <dialog
-      ref={ref}
-      aria-label={title}
-      className={compact ? 'compact' : ''}
-      onCancel={(e) => {
-        e.preventDefault()
-        close()
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) close()
-      }}
-    >
-      <div className="modal">
-        <header>
-          <h2>{title}</h2>
-          <button className="icon" onClick={close} aria-label="关闭">
-            <X />
-          </button>
-        </header>
-        <div className="modal-body">{children}</div>
-        {toast && <div className={'modal-notice ' + (toast.bad ? 'bad' : '')}>{toast.message}</div>}
-      </div>
-    </dialog>
-  )
-}
-
+import { Modal } from './Modal'
+export { Modal }
 function Courses() {
   const { catalog, course, notify, fail, open, refresh } = useStudio()
   const file = useRef<HTMLInputElement>(null)
@@ -437,6 +394,7 @@ function Help() {
 export function Panels() {
   const { panel, setPanel } = useStudio()
   if (!panel) return null
+  if (panel === 'hub') return <HubPanel />
   const [title, component] = (
     {
       courses: ['我的课程', <Courses />],

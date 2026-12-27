@@ -1,0 +1,239 @@
+{
+  "$id": "urn:learning-studio:course-v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CoursePack",
+  "type": "object",
+  "properties": {
+    "goal": {
+      "type": "string"
+    },
+    "lessons": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PackLesson"
+      },
+      "maxItems": 64,
+      "minItems": 1
+    },
+    "schema_version": {
+      "type": "integer",
+      "format": "uint32",
+      "maximum": 1,
+      "minimum": 1
+    },
+    "title": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "title",
+    "goal",
+    "lessons"
+  ],
+  "$defs": {
+    "Assignment": {
+      "type": "object",
+      "properties": {
+        "brief": {
+          "type": "string"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Case"
+          },
+          "maxItems": 12,
+          "minItems": 1
+        },
+        "explain": {
+          "type": "string"
+        },
+        "filename": {
+          "type": "string"
+        },
+        "module": {
+          "description": "选填。只接受虚拟模块 ./tools.js 的源码，无需模块时留空",
+          "type": "string",
+          "default": ""
+        },
+        "rubric": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1
+        },
+        "starter": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "filename",
+        "brief",
+        "starter",
+        "explain",
+        "rubric",
+        "cases"
+      ]
+    },
+    "Case": {
+      "type": "object",
+      "properties": {
+        "expected": {
+          "description": "console.log 的预期多行文本",
+          "type": "string"
+        },
+        "input": {
+          "description": "注入为 globalThis.input 与 globalThis.device 的 JSON 值"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "input",
+        "expected"
+      ]
+    },
+    "Lesson": {
+      "type": "object",
+      "properties": {
+        "assignment": {
+          "$ref": "#/$defs/Assignment"
+        },
+        "goals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "minItems": 1
+        },
+        "minutes": {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 600,
+          "minimum": 1
+        },
+        "pass_score": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 100,
+          "minimum": 1
+        },
+        "quiz": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Question"
+          },
+          "maxItems": 30,
+          "minItems": 1
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Section"
+          },
+          "maxItems": 24,
+          "minItems": 1
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "minutes",
+        "summary",
+        "goals",
+        "sections",
+        "quiz",
+        "pass_score",
+        "assignment"
+      ]
+    },
+    "PackLesson": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "$ref": "#/$defs/Lesson"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "content"
+      ]
+    },
+    "Question": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "description": "正确选项，首项为 0",
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "prompt",
+        "choices",
+        "answer",
+        "why"
+      ]
+    },
+    "Section": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "example": {
+          "type": "string",
+          "default": ""
+        },
+        "experiment": {
+          "type": "string",
+          "default": ""
+        },
+        "module": {
+          "type": "string",
+          "default": ""
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "body"
+      ]
+    }
+  }
+}

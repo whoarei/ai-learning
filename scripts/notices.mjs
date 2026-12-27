@@ -35,7 +35,7 @@ const override = {
   wasmparser: 'wasmparser',
   selectors: 'selectors',
 }
-export function buildNotices() {
+function rustDependencies() {
   const meta = JSON.parse(
     execFileSync(
       'cargo',
@@ -71,11 +71,46 @@ export function buildNotices() {
       notices,
     )
   }
+}
+
+function goDependencies(os) {
+  const env = { ...process.env, GOOS: os, GOARCH: 'amd64', CGO_ENABLED: '0', GOTOOLCHAIN: 'local' }
+  const go = (args) => execFileSync('go', args, { env, cwd: 'apps/server', encoding: 'utf8' }).trim()
+  const modules = go([
+    'list',
+    '-mod=readonly',
+    '-tags',
+    'nomsgpack',
+    '-deps',
+    '-f',
+    '{{with .Module}}{{.Path}}|{{.Version}}|{{.Dir}}{{end}}',
+    './cmd/learning-hub',
+  ])
+  for (const line of [...new Set(modules.split(/\r?\n/))].sort()) {
+    const [mod, version, dir] = line.split('|')
+    if (!version || !dir || mod.startsWith('learning.studio/')) continue
+    add(mod + ' ' + version + ' https://pkg.go.dev/' + mod + '@' + version, licenseFiles(dir))
+  }
+  add('Go standard library ' + go(['env', 'GOVERSION']), [text(join(go(['env', 'GOROOT']), 'LICENSE'))])
+}
+
+export function buildNotices(os) {
+  notices.clear()
+  list.length = 0
+  if (os) goDependencies(os)
+  else rustDependencies()
   const lock = JSON.parse(text('package-lock.json'))
   for (const [dir, v] of Object.entries(lock.packages)) {
     if (!dir.startsWith('node_modules/') || v.link || (v.dev && dir !== 'node_modules/quickjs-wasi'))
       continue
     const { name, license } = JSON.parse(text(join(dir, 'package.json')))
+    if (os && name === 'quickjs-wasi') continue
+    let texts = licenseFiles(dir)
+    if (name === 'is-mobile') {
+      const readme = text(join(dir, 'README.md'))
+      texts = [readme.slice(readme.lastIndexOf('(MIT)')).replaceAll('&lt;', '<').replaceAll('&gt;', '>')]
+    }
+    if (name === '@ant-design/icons-svg') texts = licenseFiles('node_modules/@ant-design/icons')
     add(
       name +
         ' ' +
@@ -86,14 +121,16 @@ export function buildNotices() {
         name +
         '/v/' +
         v.version,
-      licenseFiles(dir),
+      texts,
     )
   }
-  add('QuickJS-NG (embedded in quickjs-wasi)  https://github.com/quickjs-ng/quickjs', [
-    text('design/licenses/QuickJS-NG.txt'),
-  ])
+  if (!os)
+    add('QuickJS-NG (embedded in quickjs-wasi)  https://github.com/quickjs-ng/quickjs', [
+      text('design/licenses/QuickJS-NG.txt'),
+    ])
   return (
-    'Learning Studio · Third-party notices\n\nThis list includes build-time components. Numbers refer to the verbatim license and notice texts below.\n\n' +
+    (os ? 'Learning Hub' : 'Learning Studio') +
+    ' · Third-party notices\n\nThis list includes build-time components. Numbers refer to the verbatim license and notice texts below.\n\n' +
     list.join('\n') +
     '\n\n' +
     [...notices].map(([msg, id]) => '--- [' + id + '] ---\n' + msg).join('\n\n') +

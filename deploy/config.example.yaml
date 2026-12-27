@@ -1,0 +1,7 @@
+# Start with learning-hub --config config.example.yaml
+address: "127.0.0.1:8787"
+data_dir: "./data"
+# For a remote client, supply a trusted TLS certificate and change the
+# address to the intended interface, or proxy through an HTTPS endpoint.
+# tls_cert: "./server-chain.pem"
+# tls_key: "./server.key"

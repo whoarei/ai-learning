@@ -18,10 +18,10 @@ async function getPort() {
   return port
 }
 export const shots = resolve(process.env.STUDIO_SHOTS ?? 'artifacts-test/screens')
-export async function windowSession(dataDir) {
+export async function windowSession(dataDir, appDir = bin) {
   await mkdir(shots, { recursive: true })
   const port = await getPort()
-  const proc = spawn(join(bin, 'learning-studio' + exe), [], {
+  const proc = spawn(join(appDir, 'learning-studio' + exe), [], {
     cwd: dataDir,
     windowsHide: true,
     stdio: 'ignore',

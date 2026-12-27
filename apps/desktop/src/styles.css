@@ -783,7 +783,7 @@ h3 {
     padding-block: 16px;
   }
 }
-@media (max-height: 760px) {
+@media (max-height: 835px) {
   .brand {
     padding-block: 13px;
   }
