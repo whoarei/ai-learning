@@ -1,8 +1,20 @@
-# Learning Studio
+# Learning Studio 与 Learning Hub
+
+**0.2.0 · 单仓库，两个可独立运行的程序。** 桌面端保留本地学习能力，课程中心负责管理和分发教材。已有 0.1.0 数据可以沿用。升级程序之前，请先退出桌面和 MCP 进程并备份学习库。
+
+- [课程中心设计](./docs/课程中心设计.md) · [部署与共享](./docs/课程中心部署.md) · [图文手册](./docs/课程中心手册.html)
+- [多客户端共享实测](./docs/课程共享验收.md) · [OpenAPI 3.1](./schemas/openapi.json) · [课程 JSON Schema](./schemas/course-v1.schema.json)
+
+## 从两台电脑开始
+
+1. 选一台电脑或服务器启动 Learning Hub。Windows 运行 `learning-hub.exe`，Linux 运行 `./learning-hub`，也可按[部署说明](./docs/课程中心部署.md)使用 Docker Compose。在浏览器打开 [http://127.0.0.1:8787](http://127.0.0.1:8787)。按控制台给出的路径获取首个管理员密钥。
+2. 在网页「客户端密钥」分别创建发布和只读密钥。把密钥交给对应设备的使用者。管理员也可以在「上传课程」使用内置的七天 JavaScript 示例，体验一次发布。
+3. 甲在 Learning Studio 的「课程中心」中设置服务地址和发布密钥，选择「上传课程」。乙在同一入口使用自己的密钥下载。**跨设备请填同一个可达的 HTTPS 地址**，本机的 127.0.0.1 无法给其他电脑使用。
+4. 甲修订教材并发布更高版本后，乙选择「检查更新」。原有学习版本和历史记录保留，切换章节修订由学员决定。学习进度、私人笔记、作业和 AI 授权始终分开保管。
+
+## 单机学习
 
 在 Windows 上离线学习 JavaScript。Tauri 桌面端负责教材、实验、答题和学习记录。支持本地 MCP 的 AI 客户端可以备课、审阅已提交的作业并写回评估。没有配置 MCP 也可以通过普通对话批改。
-
-## 直接使用
 
 打开 [Windows 免安装版目录](./artifacts/LearningStudio/) 下的 **learning-studio.exe**。如果使用 ZIP，请解压整个目录后启动，保留同级的 `learning-runner.exe` 和 `learning-mcp.exe`。需要 Windows x64 和 WebView2 运行时，学员不必安装 Rust、Node.js、Docker 或模型。
 
@@ -49,25 +61,32 @@
 
 ## 开发与验证
 
-本次使用 Windows 11 x64、Node.js 24、npm 11、Rust 1.95 MSVC、Visual Studio 2022 C++ 工具链和 WebView2。首次构建需要下载依赖。按顺序执行以下命令，运行器构建时会嵌入 npm 锁文件指定版本的 Wasm 文件。
+根目录是 npm 与 Cargo 工作区。`apps/desktop` 放 Tauri，`apps/admin` 放 React 管理页面，`apps/server` 放 Go 后端。`packages/course` 提供两个前端的类型。Rust 课程模型在 `crates/course`，其生成的 schema 由 `schemas` 中的 Go 模块内嵌，服务器会独立验证课程包。
+
+开发环境使用 Windows 11 x64、Node.js 24、npm 11、Go 1.26.3 及以上、Rust 1.95 MSVC、Visual Studio 2022 C++ 工具链和 WebView2。首次构建需要依赖源可用。运行器会嵌入 npm 锁定的 Wasm。完整浏览器测试另需 Playwright 的 Chromium。
 
 ```powershell
 npm.cmd ci
+npx.cmd playwright install chromium
 npm.cmd run build
 cargo build --workspace --locked
 npm.cmd test
 npm.cmd run package
 ```
 
+- 只构建课程服务时用 `npm.cmd run build:hub`，会先生成管理页面，再编译成 `target/debug/learning-hub.exe`。用 `npm.cmd run hub:dev` 构建并启动，另开终端用 `npm.cmd run admin:dev` 调试管理前端。开发时端口 5174 的 /api 会转发到本机 8787。
+- 只构建桌面端时用 `npm.cmd run build:desktop` 和 `cargo build --workspace --locked`。
 - 开发调试可用 `npm.cmd run desktop:dev`。请使用独立的绝对路径作为 `STUDIO_DATA_DIR`，以防开发数据影响日常学习。
-- `npm.cmd test` 会构建前端和桌面程序，运行 Rust、Node、MCP 和 Playwright 桌面测试。WebView2 测试会临时打开本项目的独立测试窗口。测试结束时移除它创建的临时档案，不会覆盖正常学习进度。
-- `npm.cmd run package` 会在 `artifacts/` 写入免安装目录、ZIP 和校验文件。重新打包前请关闭正在使用该目录的程序。
-- `npm.cmd run test:ui` 只运行窗口测试。用绝对路径指定 `STUDIO_BIN` 可指向已经解压的发行版目录。`STUDIO_EVIDENCE` 可指定一个用于保留全课测试证据的新目录。
+- `npm.cmd test` 会构建前端和桌面程序，运行 Go、Rust、Node、MCP、Web 管理后台和真实 WebView2 桌面测试。WebView2 测试会临时打开本项目的独立测试窗口。测试结束时移除它创建的临时档案，不会覆盖正常学习进度。
+- `npm.cmd run test:docker` 单独验证 Windows 客户端和 Linux 服务端通信，使用临时 Compose 项目和独立卷。此项需要 Docker Desktop 或兼容引擎。
+- `npm.cmd run package` 会在 `artifacts/` 写入 Windows 客户端、Windows 服务端和 Linux amd64 服务端的免安装目录、压缩包和 SHA-256 文件。重新打包前请关闭正在使用该目录的程序。
+- `./scripts/suite.ps1` 将两个 Windows 发行包与离线图文手册合并为一份压缩包。部署时只在服务端电脑启动 Learning Hub，其他电脑仅需 Learning Studio 目录。
+- `npm.cmd run test:ui` 只运行窗口测试。用绝对路径指定 `STUDIO_BIN` 可指向已经解压的发行版目录。`STUDIO_HUB_BIN` 可指定解压后的服务端可执行文件绝对路径。`STUDIO_EVIDENCE` 可指定一个用于保留全课测试证据的新目录。
 - `tests/coursework` 与 `tests/reviews` 是独立测试学员的作答和批改样本。回归测试重放这些记录，既不调用付费模型，也不会为真实学员生成预设分数。
 - `./scripts/source.ps1` 可另行打包源码。源码包不带依赖目录和二进制文件。源码解压后先执行上方构建步骤，再使用免安装版目录。
 - [离线验收报告](./docs/验收报告.html) 记录了首轮试学和发行版重放，含逐项评语、失败案例、时序图及运行截图。
 
-## 文档
+## 早期设计和课程验收
 
 - [构想与教学原则](./AI学习系统构想.md)
 - [架构草案](./架构设计.md) · [图示版](./架构设计.html)

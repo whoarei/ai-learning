@@ -7,3 +7,4 @@
 # Preserve the offline HTML exports byte-for-byte. Edit the Markdown sources.
 /架构设计.html -text !eol -diff
 /docs/验收报告.html -text !eol -diff
+/docs/课程中心手册.html -text !eol -diff
