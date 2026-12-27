@@ -2,8 +2,7 @@ import { test, expect } from '@playwright/test'
 import { profile, discard, course } from './helpers.mjs'
 import { launchHub } from './hub-helpers.mjs'
 import { readFile, mkdir } from 'node:fs/promises'
-import { join } from 'node:path'
-import { shots } from './window.mjs'
+import { capturePage, shots } from './window.mjs'
 
 test('Go 内嵌后台 · 发布、版本核对、旧包下载、分类筛选、下架和密钥生命周期', async ({ page }) => {
   const dir = await profile()
@@ -12,7 +11,7 @@ test('Go 内嵌后台 · 发布、版本核对、旧包下载、分类筛选、�
   await mkdir(shots, { recursive: true })
   const screenshot = async (name) => {
     if (name !== 'admin-failure') await expect(page.locator('.ant-message-notice')).toHaveCount(0)
-    return page.screenshot({ path: join(shots, name + '.png'), animations: 'disabled' })
+    return capturePage(page, name)
   }
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => {
@@ -117,7 +116,7 @@ test('Go 内嵌后台 · 发布、版本核对、旧包下载、分类筛选、�
     await expect(page.getByTestId('admin-secret')).toBeVisible()
     expect(errors).toEqual([])
   } catch (e) {
-    await screenshot('admin-failure')
+    await screenshot('admin-failure').catch(() => {})
     throw e
   } finally {
     await server.stop()

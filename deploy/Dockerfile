@@ -22,9 +22,19 @@ COPY apps/server/ .
 COPY --from=admin /src/apps/server/internal/webui/static/dist ./internal/webui/static/dist
 RUN go build -p 4 -mod=readonly -trimpath -tags nomsgpack -ldflags="-s -w" -o /out/learning-hub ./cmd/learning-hub
 
+FROM admin AS notices
+COPY scripts/notices.mjs ./scripts/
+ENV PATH=/usr/local/go/bin:${PATH} GOPATH=/go GOPROXY=off
+RUN --mount=from=server,source=/usr/local/go,target=/usr/local/go \
+    --mount=from=server,source=/go/pkg/mod,target=/go/pkg/mod \
+    --mount=from=server,source=/src/apps/server,target=/src/apps/server \
+    --mount=from=server,source=/src/schemas,target=/src/schemas \
+    node --input-type=module -e "import { buildNotices } from './scripts/notices.mjs'; process.stdout.write(buildNotices('linux'))" > /notices.txt
+
 FROM alpine:3.23
 RUN addgroup -S -g 10242 learning && adduser -u 10242 -S -D -H -G learning learning && mkdir /data && chown learning:learning /data
 COPY --from=server /out/learning-hub /usr/local/bin/learning-hub
+COPY --from=notices /notices.txt /usr/share/doc/learning-hub/THIRD-PARTY-NOTICES.txt
 USER 10242:10242
 ENV LEARNING_HUB_ADDR=0.0.0.0:8787 LEARNING_HUB_DATA=/data
 EXPOSE 8787

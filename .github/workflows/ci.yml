@@ -163,6 +163,8 @@ jobs:
           docker load -i LearningHub-*-docker-linux-amd64.tar.gz
           trap 'docker compose down --volumes' EXIT
           docker compose up --no-build --pull never --wait --wait-timeout 90 -d
+          test "$(docker compose exec -T hub id -u)" = 10242
+          docker compose exec -T hub test -s /usr/share/doc/learning-hub/THIRD-PARTY-NOTICES.txt
           curl -fsS http://127.0.0.1:8787/healthz | grep -q '"ok":true'
           curl -fsS http://127.0.0.1:8787/ | grep -q 'Learning Hub'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

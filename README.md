@@ -10,7 +10,11 @@
 | 离线学习，或连接已有的课程中心 | [Windows x64 桌面端](https://github.com/whoarei/ai-learning/releases/download/v0.2.0/LearningStudio-0.2.0-windows-x64.zip) |
 | 单独搭建课程中心 | [Windows x64](https://github.com/whoarei/ai-learning/releases/download/v0.2.0/LearningHub-0.2.0-windows-x64.zip) · [Linux amd64](https://github.com/whoarei/ai-learning/releases/download/v0.2.0/LearningHub-0.2.0-linux-amd64.tar.gz) · [Docker 部署](./docs/课程中心部署.md#docker-compose) |
 
-- [课程中心设计](./docs/课程中心设计.md) · [部署与共享](./docs/课程中心部署.md) · [图文手册](./docs/课程中心手册.html)
+| 在 Learning Studio 里边读边练 | 在 Learning Hub 里管理教材版本 |
+| --- | --- |
+| ![桌面端的课程目录、教材和代码编辑器](./docs/screens/studio.png) | ![课程中心的历史版本与教材预览](./docs/screens/hub.png) |
+
+- [课程中心设计](./docs/课程中心设计.md) · [部署与共享](./docs/课程中心部署.md) · [下载离线图文手册](https://github.com/whoarei/ai-learning/releases/download/v0.2.0/LearningHub-0.2.0-guide.html)
 - [多客户端共享实测](./docs/课程共享验收.md) · [OpenAPI 3.1](./schemas/openapi.json) · [课程 JSON Schema](./schemas/course-v1.schema.json)
 
 ## 从两台电脑开始

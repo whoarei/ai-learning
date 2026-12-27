@@ -30,3 +30,5 @@ apps/server/internal/webui/static/dist/
 !schemas/*
 !design
 !design/mark.svg
+!scripts
+!scripts/notices.mjs

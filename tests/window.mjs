@@ -18,6 +18,19 @@ async function getPort() {
   return port
 }
 export const shots = resolve(process.env.STUDIO_SHOTS ?? 'artifacts-test/screens')
+export async function capturePage(page, name) {
+  const options = { path: join(shots, name + '.png'), animations: 'disabled', scale: 'css' }
+  try {
+    return await page.screenshot(options)
+  } catch (error) {
+    // Chromium can miss the first composited frame after a resize. Retry only
+    // that capture, without repeating any application action or assertion.
+    if (!error.message.includes('Page.captureScreenshot): Unable to capture screenshot')) throw error
+    await delay(150)
+    return page.screenshot(options)
+  }
+}
+
 export async function windowSession(dataDir, appDir = bin) {
   await mkdir(shots, { recursive: true })
   const port = await getPort()
@@ -64,12 +77,11 @@ export async function windowSession(dataDir, appDir = bin) {
     page.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text())
     })
-    const shot = async (name) =>
-      page.screenshot({ path: join(shots, name + '.png'), animations: 'disabled', scale: 'css' })
+    const shot = (name) => capturePage(page, name)
     try {
       await page.getByTestId('tab-read').waitFor({ timeout: 12_000 })
     } catch (e) {
-      await shot('startup-error')
+      await shot('startup-error').catch(() => {})
       throw new Error(
         [e.message, await page.locator('body').innerText(), ...errors].join('\n').slice(0, 1400),
       )
