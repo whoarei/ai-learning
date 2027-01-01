@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, lstatSync, copyFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { installerName } from './installer.mjs'
+import { manifest } from './updater.mjs'
 
 const read = (path) => readFileSync(path, 'utf8')
 const json = (path) => JSON.parse(read(path))
@@ -28,7 +30,11 @@ assert.ok(
 const compose = read('deploy/compose.yaml').replaceAll('\r\n', '\n')
 const image = 'learning-studio/hub:' + version
 assert.ok(compose.includes('    image: ' + image + '\n'), 'Compose version')
+const setup = installerName(version)
+const signing = process.env.GITHUB_REF_TYPE === 'tag'
+const updateFiles = signing ? ['latest.json', setup + '.sig'] : []
 const files = [
+  setup,
   'LearningHub-' + version + '-linux-amd64.tar.gz',
   'LearningHub-' + version + '-windows-x64.zip',
   'LearningStudio-' + version + '-source.zip',
@@ -52,6 +58,7 @@ switch (task) {
       assert.equal(read(path + '.sha256').trim(), sha256(path) + '  ' + name, name)
       copyFileSync(path, join(stage, name))
     }
+    for (const name of updateFiles) copyFileSync(join('artifacts', name), join(stage, name))
     copyFileSync('docs/课程中心手册.html', join(stage, 'LearningHub-' + version + '-guide.html'))
     break
   case 'compose': {
@@ -64,7 +71,13 @@ switch (task) {
     break
   }
   case 'verify': {
-    const names = [...files, 'LearningHub-' + version + '-guide.html', docker, 'compose.yaml'].sort()
+    const names = [
+      ...files,
+      ...updateFiles,
+      'LearningHub-' + version + '-guide.html',
+      docker,
+      'compose.yaml',
+    ].sort()
     assert.deepEqual(readdirSync(assets).sort(), names, 'Unexpected set of release assets')
     const sums = names.map((name) => {
       const file = join(assets, name)
@@ -74,8 +87,14 @@ switch (task) {
     })
     writeFileSync(join(assets, 'SHA256SUMS.txt'), sums.join('\n') + '\n')
     const notes = 'docs/releases/' + tag + '.md'
-    if (process.env.GITHUB_REF_TYPE === 'tag') {
+    if (signing) {
       assert.ok(read(notes).trim(), 'Missing release notes')
+      const published = json(join(assets, 'latest.json'))
+      const signature = read(join(assets, setup + '.sig')).trim()
+      assert.ok(signature && Number.isFinite(Date.parse(published.pub_date)))
+      assert.equal(published.version, version)
+      assert.equal(published.notes, read(notes).split(/^##/m)[0].trim())
+      assert.deepEqual(published.platforms, manifest(version, signature, published.notes).platforms)
       copyFileSync(notes, 'artifacts/ready/release.md')
     }
     console.log(sums.join('\n'))

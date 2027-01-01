@@ -7,12 +7,14 @@ export function Modal({
   close,
   compact = false,
   large = false,
+  locked = false,
 }: {
   title: string
   children: ReactNode
   close: () => void
   compact?: boolean
   large?: boolean
+  locked?: boolean
 }) {
   const { toast } = useStudio()
   const openedWith = useRef(toast)
@@ -38,7 +40,7 @@ export function Modal({
       <div className="modal">
         <header>
           <h2>{title}</h2>
-          <button className="icon" onClick={close} aria-label="关闭">
+          <button className="icon" disabled={locked} onClick={close} aria-label="关闭">
             <X />
           </button>
         </header>

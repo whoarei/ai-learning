@@ -1,4 +1,4 @@
 [[permission]]
 identifier = "allow-workspace"
 description = "Learning workspace, protected local export and refresh."
-commands.allow = ["studio", "export_json"]
+commands.allow = ["studio", "export_json", "update_info", "check_update", "install_update"]

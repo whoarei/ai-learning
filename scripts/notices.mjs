@@ -54,8 +54,13 @@ function rustDependencies() {
   const pkgs = meta.packages.filter((p) => p.source).sort((a, b) => a.name.localeCompare(b.name))
   for (const p of pkgs) {
     let notices = licenseFiles(dirname(p.manifest_path))
-    if (p.name === 'alloc-stdlib')
-      notices = licenseFiles(dirname(pkgs.find((p) => p.name === 'alloc-no-stdlib').manifest_path))
+    const sibling = { 'alloc-stdlib': 'alloc-no-stdlib', 'tauri-plugin': 'tauri' }[p.name]
+    if (!notices.length && sibling) {
+      const shared = pkgs.find(
+        (q) => q.name === sibling && q.repository === p.repository && q.license === p.license,
+      )
+      if (shared) notices = licenseFiles(dirname(shared.manifest_path))
+    }
     if (!notices.length && override[p.name])
       notices = [text('design/licenses/' + override[p.name] + '.txt')]
     add(

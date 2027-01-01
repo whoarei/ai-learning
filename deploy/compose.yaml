@@ -4,7 +4,7 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
-    image: learning-studio/hub:0.2.0
+    image: learning-studio/hub:0.3.0
     ports:
       - "127.0.0.1:${HUB_HTTP_PORT:-8787}:8787"
     volumes:

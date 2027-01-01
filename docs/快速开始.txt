@@ -1,9 +1,17 @@
 Learning Studio  ·  Windows x64 学习工作台
 
 第一次打开
-  把整个 LearningStudio 目录解压到可读的本地位置，双击 learning-studio.exe。
+  使用安装程序时按向导安装，从开始菜单或桌面启动 Learning Studio。
+  使用 ZIP 时把整个 LearningStudio 目录解压到本地，双击 learning-studio.exe。
   请保留同目录的 learning-runner.exe 和 learning-mcp.exe。不必单独启动这两个程序。
   需要系统提供 Microsoft Edge WebView2 运行时。内置课程、代码运行和学习记录可离线使用。
+
+应用更新与卸载
+  在侧栏“应用更新”中检查正式版，可选择启动时自动检查。检查更新不会上传学习内容。
+  安装前请先复制临时实验代码，退出其他窗口并关闭 AI 客户端中的 MCP 服务。
+  点击“保存并安装”后先保存草稿，下载并验证签名，安装成功会重新打开应用。
+  免安装版接受更新会转为安装版。请在“AI 连接”中复制新路径并更新外部 MCP 配置。
+  卸载客户端会保留默认学习档案。同一 Windows 用户重新安装后可继续学习。
 
 多台电脑共享课程
   在侧栏「课程中心」打开连接设置，输入 Learning Hub 的服务地址和个人客户端密钥。

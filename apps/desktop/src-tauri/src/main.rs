@@ -4,6 +4,7 @@ use serde_json::Value;
 use std::sync::Arc;
 use studio_core::{Desktop, Error, Request, Store};
 use tauri::State;
+mod updates;
 
 type Session = Arc<Result<Desktop, Error>>;
 
@@ -64,8 +65,16 @@ fn main() {
         Desktop::new(store)
     });
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updates::Updates::default())
         .manage(Arc::new(app))
-        .invoke_handler(tauri::generate_handler![studio, export_json])
+        .invoke_handler(tauri::generate_handler![
+            studio,
+            export_json,
+            updates::update_info,
+            updates::check_update,
+            updates::install_update
+        ])
         .run(tauri::generate_context!())
         .expect("Learning Studio could not start");
 }

@@ -15,7 +15,7 @@ $rootFiles = @(
   'packages/course/package.json','apps/desktop/package.json','apps/desktop/index.html','apps/desktop/tsconfig.json','apps/desktop/vite.config.ts',
   'AI学习系统构想.md','架构设计.md','架构设计.html',
   'apps/desktop/src-tauri/build.rs','apps/desktop/src-tauri/Cargo.toml','apps/desktop/src-tauri/tauri.conf.json',
-  'apps/desktop/src-tauri/permissions/studio.toml'
+  'apps/desktop/src-tauri/permissions/studio.toml','apps/desktop/src-tauri/installer-hooks.nsh'
 )
 $directories = @(
   'courses','crates','design','docs','scripts','tests',

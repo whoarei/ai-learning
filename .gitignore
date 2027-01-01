@@ -21,6 +21,8 @@ apps/server/learning-hub*
 *.db-shm
 *.db-wal
 *.key
+*.key.dpapi
+*.key.pub
 **/admin-key.txt
 deploy/data/
 deploy/.env

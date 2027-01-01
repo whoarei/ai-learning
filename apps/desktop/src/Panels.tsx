@@ -12,6 +12,7 @@ import {
 import { command, exportRecord, manifest, statusNames, two, type Grant } from './api'
 import { useStudio } from './workspace'
 import { HubPanel } from './HubPanel'
+import { UpdatePanel } from './UpdatePanel'
 
 import { Modal } from './Modal'
 export { Modal }
@@ -395,6 +396,7 @@ export function Panels() {
   const { panel, setPanel } = useStudio()
   if (!panel) return null
   if (panel === 'hub') return <HubPanel />
+  if (panel === 'updates') return <UpdatePanel />
   const [title, component] = (
     {
       courses: ['我的课程', <Courses />],

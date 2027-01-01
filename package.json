@@ -1,6 +1,6 @@
 {
   "name": "ai-learning",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -21,9 +21,10 @@
     "admin:dev": "npm run dev --workspace @learning/admin",
     "hub:dev": "npm run build:hub && node scripts/hub.mjs start",
     "test:go": "node scripts/hub.mjs test",
-    "package:desktop": "npm run build:desktop && cargo build --workspace --release --locked -j 3 && node scripts/package.mjs",
+    "package:desktop": "npm run build:desktop && cargo build --workspace --release --locked -j 3 && node scripts/package.mjs && node scripts/installer.mjs",
     "package:hub": "npm run build:admin && node scripts/hub.mjs release windows && node scripts/hub.mjs release linux && node scripts/package-hub.mjs",
-    "test:docker": "docker compose -f deploy/compose.yaml build && node tests/docker-share.mjs"
+    "test:docker": "docker compose -f deploy/compose.yaml build && node tests/docker-share.mjs",
+    "test:installer": "node tests/installer.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",

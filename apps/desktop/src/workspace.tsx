@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { getCurrentWindow } from '@tauri-apps/api/window'
+import { useAppUpdates } from './updates'
 import { command, msg, pickSolution } from './api'
 import type { Busy, Catalog, Detail, Draft, Review, Stage } from './api'
 
-export type Panel = 'notes' | 'courses' | 'hub' | 'ai' | 'report' | 'help' | null
+export type Panel = 'notes' | 'courses' | 'hub' | 'ai' | 'report' | 'help' | 'updates' | null
 type Snapshot = { rid: string; serial: number; draft: Draft; stored: Draft }
 type Toast = { message: string; bad: boolean }
 type Confirm = { title: string; body: string; accept: string; action: () => void }
@@ -64,6 +65,8 @@ export function useController() {
       await saving.current
     }
   }, [])
+  const updates = useAppUpdates(flush)
+  const installing = updates.installing
   const patch = useCallback(
     (changes: Partial<Draft>) => {
       const p = page.current
@@ -173,6 +176,7 @@ export function useController() {
       void w
         .onCloseRequested(async (e) => {
           e.preventDefault()
+          if (installing.current) return
           if (running.current) {
             notify('正在执行，请等待结束或先停止运行。')
             return
@@ -203,7 +207,7 @@ export function useController() {
       window.removeEventListener('focus', focus)
       window.removeEventListener('keydown', keys)
     }
-  }, [refresh, flush, fail, notify])
+  }, [refresh, flush, fail, notify, installing])
   const execute = useCallback(
     async <T,>(kind: Exclude<Busy, ''>, args: Record<string, unknown>): Promise<T | undefined> => {
       if (running.current || navigating.current) return
@@ -265,6 +269,7 @@ export function useController() {
     [notify],
   )
   return {
+    updates,
     catalog,
     detail,
     phase,

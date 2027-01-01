@@ -98,7 +98,7 @@ func run() error {
 	if cfg.Cert != "" {
 		proto = "https"
 	}
-	fmt.Printf("Learning Hub 0.2.0\nLISTEN %s://%s\n", proto, ln.Addr())
+	fmt.Printf("Learning Hub 0.3.0\nLISTEN %s://%s\n", proto, ln.Addr())
 	if secret == "" {
 		fmt.Printf("管理员密钥在 %s\n", filepath.Join(root, "admin-key.txt"))
 	} else {

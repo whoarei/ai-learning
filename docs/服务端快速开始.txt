@@ -1,4 +1,4 @@
-Learning Hub 0.2.0  ·  课程管理中心
+Learning Hub 0.3.0  ·  课程管理中心
 
 第一次运行
   Windows x64 解压后双击 learning-hub.exe，保持控制台打开。

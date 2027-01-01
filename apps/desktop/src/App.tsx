@@ -6,6 +6,7 @@ import {
   Check,
   CheckCheck,
   CircleDashed,
+  CircleArrowDown,
   ClipboardCheck,
   Clock3,
   CloudOff,
@@ -44,7 +45,7 @@ function Step({ number, status }: { number: number; status: Status }) {
   return <span className={'step ' + status}>{Tag ? <Tag size={15} /> : two(number)}</span>
 }
 function Sidebar({ hide }: { hide: () => void }) {
-  const { catalog, course, chapter, open, setPanel } = useStudio()
+  const { catalog, course, chapter, open, setPanel, updates } = useStudio()
   const total = course.lessons.length
   return (
     <aside className="side">
@@ -130,6 +131,11 @@ function Sidebar({ hide }: { hide: () => void }) {
         <button onClick={() => setPanel('help')}>
           <Keyboard />
           使用指南
+        </button>
+        <button data-testid="open-updates" onClick={() => setPanel('updates')}>
+          <CircleArrowDown />
+          应用更新
+          {updates.offer && <span className="tag-small yes">有新版本</span>}
         </button>
       </div>
     </aside>

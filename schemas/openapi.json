@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Learning Hub",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "教学内容分发接口。所有时间为 Unix 秒。API 返回 X-Hub-Id，客户端连接时绑定服务实例。"
   },
   "security": [

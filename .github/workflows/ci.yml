@@ -72,6 +72,11 @@ jobs:
       - name: Package desktop and both server targets
         if: github.event_name != 'pull_request'
         run: npm run package
+      - name: Sign the official update and bind it to the tag version
+        if: github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: node scripts/updater.mjs
       - name: Check the archive contents and replay the packaged apps
         if: github.event_name != 'pull_request'
         run: |
@@ -80,6 +85,22 @@ jobs:
           node scripts/release.mjs windows
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-packages.ps1
+      - name: Install, upgrade via the native updater, uninstall and restore learning data
+        if: github.event_name != 'pull_request'
+        timeout-minutes: 15
+        run: |
+          $legacy = New-Item -ItemType Directory -Force -Path 'artifacts-test/legacy'
+          $zip = Join-Path $legacy 'v0.2.0.zip'
+          curl.exe -fsSL --retry 3 --max-time 120 -o $zip 'https://github.com/whoarei/ai-learning/releases/download/v0.2.0/LearningStudio-0.2.0-windows-x64.zip'
+          if ($LASTEXITCODE -or (Get-FileHash $zip).Hash -ne '1d1de3be01d0ea3ac1b2f1ad55ba5f44fa88de7f23923a37d929b92699967213') {
+            throw 'Legacy client checksum mismatch'
+          }
+          Expand-Archive -LiteralPath $zip -DestinationPath $legacy
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            node tests/installer.mjs --signed
+          } else {
+            node tests/installer.mjs
+          }
       - run: git diff --exit-code
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name != 'pull_request'

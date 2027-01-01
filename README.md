@@ -2,20 +2,29 @@
 
 [![CI](https://github.com/whoarei/ai-learning/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/whoarei/ai-learning/actions/workflows/ci.yml) · [下载最新版本](https://github.com/whoarei/ai-learning/releases/latest) · [发布与校验](./docs/发布.md)
 
-**0.2.0 · 单仓库，两个可独立运行的程序。** 桌面端保留本地学习能力，课程中心负责管理和分发教材。已有 0.1.0 数据可以沿用。升级程序之前，请先退出桌面和 MCP 进程并备份学习库。
+**0.3.0 · Windows 安装版和签名在线更新。** 桌面端可以本地学习，课程中心负责管理和分发教材。0.1.0 和 0.2.0 的学习记录可以沿用。
 
-| 你想做什么 | v0.2.0 下载 |
+| 你想做什么 | v0.3.0 下载 |
 | --- | --- |
-| 在一台 Windows 电脑上体验学习和课程发布 | [Windows x64 合集，含图文手册](https://github.com/whoarei/ai-learning/releases/download/v0.2.0/LearningSuite-0.2.0-windows-x64.zip) |
-| 离线学习，或连接已有的课程中心 | [Windows x64 桌面端](https://github.com/whoarei/ai-learning/releases/download/v0.2.0/LearningStudio-0.2.0-windows-x64.zip) |
-| 单独搭建课程中心 | [Windows x64](https://github.com/whoarei/ai-learning/releases/download/v0.2.0/LearningHub-0.2.0-windows-x64.zip) · [Linux amd64](https://github.com/whoarei/ai-learning/releases/download/v0.2.0/LearningHub-0.2.0-linux-amd64.tar.gz) · [Docker 部署](./docs/课程中心部署.md#docker-compose) |
+| 在 Windows 上安装客户端，创建快捷方式 | [Windows x64 安装程序](https://github.com/whoarei/ai-learning/releases/download/v0.3.0/LearningStudio-0.3.0-windows-x64-setup.exe) |
+| 在一台 Windows 电脑上体验学习和课程发布 | [Windows x64 合集，含图文手册](https://github.com/whoarei/ai-learning/releases/download/v0.3.0/LearningSuite-0.3.0-windows-x64.zip) |
+| 解压即用，或连接已有的课程中心 | [Windows x64 免安装客户端](https://github.com/whoarei/ai-learning/releases/download/v0.3.0/LearningStudio-0.3.0-windows-x64.zip) |
+| 单独搭建课程中心 | [Windows x64](https://github.com/whoarei/ai-learning/releases/download/v0.3.0/LearningHub-0.3.0-windows-x64.zip) · [Linux amd64](https://github.com/whoarei/ai-learning/releases/download/v0.3.0/LearningHub-0.3.0-linux-amd64.tar.gz) · [Docker 部署](./docs/课程中心部署.md#docker-compose) |
 
 | 在 Learning Studio 里边读边练 | 在 Learning Hub 里管理教材版本 |
 | --- | --- |
 | ![桌面端的课程目录、教材和代码编辑器](./docs/screens/studio.png) | ![课程中心的历史版本与教材预览](./docs/screens/hub.png) |
 
-- [课程中心设计](./docs/课程中心设计.md) · [部署与共享](./docs/课程中心部署.md) · [下载离线图文手册](https://github.com/whoarei/ai-learning/releases/download/v0.2.0/LearningHub-0.2.0-guide.html)
+- [课程中心设计](./docs/课程中心设计.md) · [部署与共享](./docs/课程中心部署.md) · [下载离线图文手册](https://github.com/whoarei/ai-learning/releases/download/v0.3.0/LearningHub-0.3.0-guide.html)
 - [多客户端共享实测](./docs/课程共享验收.md) · [OpenAPI 3.1](./schemas/openapi.json) · [课程 JSON Schema](./schemas/course-v1.schema.json)
+
+## 安装和更新客户端
+
+运行上方安装程序，按向导为当前 Windows 用户安装。可从开始菜单或桌面启动 Learning Studio。首次安装若缺少 WebView2，安装向导需要联网下载运行时。服务端无需装在每台学员电脑上。
+
+**从 0.2.0 或更早版本升级**时，先关闭桌面程序和 AI 客户端中的 MCP 服务，备份学习库，再手动运行一次安装程序。原免安装目录会保留。若使用外部 AI 客户端，请在新客户端的「AI 连接」里复制并更新 MCP 启动路径。
+
+**从 0.3.0 起**可在侧栏「应用更新」中检查新版本，也可以开启「启动时检查更新」。下载和安装由用户确认。更新期间会保存作业草稿与笔记，教材页的临时实验请先自行复制。免安装版接受更新会安装新版到本机。卸载程序保留默认学习档案。详见[安装与升级设计](./docs/客户端安装与升级设计.md)。
 
 ## 从两台电脑开始
 
@@ -28,7 +37,7 @@
 
 在 Windows 上离线学习 JavaScript。Tauri 桌面端负责教材、实验、答题和学习记录。支持本地 MCP 的 AI 客户端可以备课、审阅已提交的作业并写回评估。没有配置 MCP 也可以通过普通对话批改。
 
-完整解压下载的 ZIP，打开 `LearningStudio` 目录下的 **learning-studio.exe**，保留同级的 `learning-runner.exe` 和 `learning-mcp.exe`。需要 Windows x64 和 WebView2 运行时，学员不必安装 Rust、Node.js、Docker 或模型。
+若使用 ZIP，完整解压后打开 `LearningStudio` 目录下的 **learning-studio.exe**，保留同级的 `learning-runner.exe` 和 `learning-mcp.exe`。需要 Windows x64 和 WebView2 运行时，学员不必安装 Rust、Node.js、Docker 或模型。
 
 1. 第一课从设备告警开始。右侧示例可以改动、运行和重置，作业有独立的编辑区。
 2. 完成自测，检查解析，再做编程任务。每道题支持选择字母或数字，左右方向键切题。
@@ -91,7 +100,7 @@ npm.cmd run package
 - 开发调试可用 `npm.cmd run desktop:dev`。请使用独立的绝对路径作为 `STUDIO_DATA_DIR`，以防开发数据影响日常学习。
 - `npm.cmd test` 会构建前端和桌面程序，运行 Go、Rust、Node、MCP、Web 管理后台和真实 WebView2 桌面测试。WebView2 测试会临时打开本项目的独立测试窗口。测试结束时移除它创建的临时档案，不会覆盖正常学习进度。
 - `npm.cmd run test:docker` 单独验证 Windows 客户端和 Linux 服务端通信，使用临时 Compose 项目和独立卷。此项需要 Docker Desktop 或兼容引擎。
-- `npm.cmd run package` 会在 `artifacts/` 写入 Windows 客户端、Windows 服务端和 Linux amd64 服务端的免安装目录、压缩包和 SHA-256 文件。重新打包前请关闭正在使用该目录的程序。
+- `npm.cmd run package` 会在 `artifacts/` 写入 Windows 客户端的 NSIS 安装程序及 ZIP、Windows 和 Linux amd64 服务端压缩包及 SHA-256 文件。使用 `npm.cmd run package:desktop` 可只打包客户端。首次构建 NSIS 需要下载打包工具。重新打包前请关闭正在使用该目录的程序。
 - `./scripts/suite.ps1` 将两个 Windows 发行包与离线图文手册合并为一份压缩包。部署时只在服务端电脑启动 Learning Hub，其他电脑仅需 Learning Studio 目录。
 - `npm.cmd run test:ui` 只运行窗口测试。用绝对路径指定 `STUDIO_BIN` 可指向已经解压的发行版目录。`STUDIO_HUB_BIN` 可指定解压后的服务端可执行文件绝对路径。`STUDIO_EVIDENCE` 可指定一个用于保留全课测试证据的新目录。
 - `tests/coursework` 与 `tests/reviews` 是独立测试学员的作答和批改样本。回归测试重放这些记录，既不调用付费模型，也不会为真实学员生成预设分数。

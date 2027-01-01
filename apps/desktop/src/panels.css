@@ -1,3 +1,64 @@
+.app-update {
+  display: grid;
+  gap: 18px;
+}
+.update-identity,
+.update-preference {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.app-update .update-identity h3,
+.app-update .update-consent h3 {
+  margin: 0;
+  color: var(--ink);
+}
+.update-identity span,
+.app-update .update-caption {
+  color: var(--muted);
+  font-size: 13px;
+}
+.update-status {
+  padding: 15px 16px;
+  background: #f3f6f8;
+  color: var(--secondary);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.update-status svg {
+  flex: none;
+}
+.update-status.current,
+.update-status.available {
+  color: var(--green);
+  background: var(--green-light);
+  font-weight: 550;
+}
+.update-status.error {
+  background: #fff0eb;
+  color: #a04420;
+}
+.app-update .update-notes {
+  white-space: pre-wrap;
+  font-weight: 400;
+  max-height: 165px;
+  overflow-y: auto;
+}
+.update-preference input,
+.update-status progress {
+  accent-color: var(--green);
+}
+.update-status progress {
+  flex: 1;
+  min-width: 0;
+}
+.update-status .row + .row,
+.update-consent .row {
+  margin-top: 16px;
+}
+.app-update .update-caption {
+  margin: -11px 0 0;
+}
 .review-content {
   padding: var(--inner);
 }
